@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/"
     },
-    sitemap: "https://seccloudpath.no/sitemap.xml"
+    sitemap: "https://www.seccloudpath.com/sitemap.xml"
   };
 }
 
