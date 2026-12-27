@@ -1,0 +1,25 @@
+# Dependabot lager pull requester mot main. Ingenting merges automatisk.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "Europe/Oslo"
+    open-pull-requests-limit: 5
+    groups:
+      # Vanlige mindre oppdateringer samles i én pull request per uke.
+      minor-og-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+      # Sikkerhetsrettinger samles for seg, så de kan merges raskt.
+      sikkerhet:
+        applies-to: security-updates
+        patterns: ["*"]
+    ignore:
+      # Hovedversjoner tas som egne, planlagte jobber.
+      # Dette stopper ikke sikkerhetsoppdateringer.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
