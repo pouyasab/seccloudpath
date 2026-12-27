@@ -281,9 +281,10 @@ try {
         Where-Object { $_.ExternalDirectoryObjectId -and $_.ExternalDirectoryObjectId -ne $target.ExternalDirectoryObjectId } |
         Select-Object -First 1
     if ($other) {
-        $denied = @(Test-ServicePrincipalAuthorization -Identity $sp.id -Resource $other.ExternalDirectoryObjectId -ErrorAction Stop |
-            Where-Object { $_.RoleName -eq 'Application Mail.Send' })
-        if ($denied | Where-Object { "$($_.InScope)" -eq 'True' }) { throw 'Appen har tilgang til flere postbokser enn den skal.' }
+        # Alle roller teller, ikke bare Mail.Send: appen skal ikke ha noen tilgang her.
+        $all = @(Test-ServicePrincipalAuthorization -Identity $sp.id -Resource $other.ExternalDirectoryObjectId -ErrorAction Stop)
+        $denied = @($all | Where-Object { $_.RoleName -eq 'Application Mail.Send' })
+        if ($all | Where-Object { "$($_.InScope)" -eq 'True' }) { throw 'Appen har tilgang til flere postbokser enn den skal.' }
         # Bare et tydelig nei teller som OK.
         if ($denied.Count -gt 0 -and -not ($denied | Where-Object { "$($_.InScope)" -ne 'False' })) {
             Write-Log "OK: appen kan ikke sende fra $($other.PrimarySmtpAddress)"
