@@ -18,8 +18,27 @@ GitHub Actions bygger containeren ved hver merge til `main` og legger den i GitH
    cp env.example .env && cp web.env.example web.env && cp tunnel.env.example tunnel.env
    ```
 
-5. Fyll inn `IMAGE_TAG`, Resend-verdiene og `TUNNEL_TOKEN` direkte på serveren. Ikke legg dem i git eller chat.
+5. Fyll inn `IMAGE_TAG`, `ENTRA_CLIENT_ID` og `TUNNEL_TOKEN` direkte på serveren. Ikke legg dem i git eller chat.
 6. Start: `docker compose up -d --wait web && docker compose up -d`
+
+## E-post fra kontaktskjemaet
+
+Skjemaet sender gjennom Microsoft Graph med en egen app i Entra ID. Appen logger inn med sertifikat og kan bare sende fra `post@seccloudpath.com`.
+
+1. Lag nøkkel og sertifikat på serveren. Den private nøkkelen skal aldri forlate den:
+
+   ```bash
+   cd ~/apps/seccloudpath && umask 077 && mkdir -p entra
+   openssl req -x509 -newkey rsa:3072 -sha256 -days 730 -nodes -subj "/CN=seccloudpath-kontaktskjema" \
+     -keyout entra/key.pem -out entra/cert.pem
+   ```
+
+2. Kopier bare `cert.pem` til PC-en, og kjør `opprett-epostapp.ps1 -CertificatePath cert.pem` som administrator i Microsoft 365.
+3. Fyll inn `ENTRA_CLIENT_ID` i `web.env`, og kjør `docker compose up -d`.
+
+Ikke gi appen `Mail.Send` i Entra ID. Den tillatelsen gjelder alle postbokser og opphever begrensningen i Exchange.
+
+Sertifikatet varer i to år. Se utløpsdatoen med `openssl x509 -in entra/cert.pem -noout -enddate`. Lag et nytt og kjør skriptet igjen før det går ut. Skriptet erstatter det gamle sertifikatet, så skjemaet er nede til den nye nøkkelen er på serveren.
 
 ## Kontroll før bytte
 
