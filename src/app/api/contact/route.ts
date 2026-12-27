@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getClientIp } from "@/lib/clientIp";
 import { honeypotField, parseContact, type ContactErrorCode } from "@/lib/contact";
 import { createRateLimiter } from "@/lib/rateLimit";
 import { site } from "@/lib/site";
@@ -28,15 +29,6 @@ function isSameOrigin(req: Request) {
   } catch {
     return false;
   }
-}
-
-/** Vercel sets these headers itself, so visitors cannot forge them there. */
-function clientIp(req: Request) {
-  return (
-    req.headers.get("x-real-ip") ??
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown"
-  );
 }
 
 /** Reads at most MAX_BODY_BYTES. Returns null when the body is larger. */
@@ -82,7 +74,7 @@ export async function POST(req: Request) {
     return fail("rejected", 400);
   }
 
-  const retryAfter = hitPerIp(clientIp(req)) || hitTotal("all");
+  const retryAfter = hitPerIp(getClientIp(req.headers)) || hitTotal("all");
   if (retryAfter) {
     return fail("rate_limited", 429, { "Retry-After": String(retryAfter) });
   }

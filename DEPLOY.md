@@ -79,12 +79,14 @@ Then redeploy. Without `RESEND_API_KEY`, the form cannot deliver emails.
 
 ### Contact form rate limit (recommended)
 
-The API route allows 5 messages per IP address per 10 minutes, but each serverless instance counts on its own. Add one rule in Vercel to stop repeated requests before they reach the function. The Hobby plan includes one rate limiting rule per project.
+The API route allows 5 messages per IP address and 30 in total per 10 minutes, but each serverless instance counts on its own. Add one rule in Cloudflare to stop rapid repeats before they reach Vercel. The Cloudflare Free plan includes one rate limiting rule, with a fixed period of 10 seconds.
 
-1. Vercel → your project → **Firewall** → **Configure** → **New Rule**
-2. **If** Request Path equals `/api/contact`
-3. **Then** Rate Limit: Fixed Window, 600 seconds, 10 requests, key IP, action Too Many Requests (429)
-4. **Save Rule** → **Review Changes** → **Publish**
+1. Cloudflare → your domain → **Security** → **Security rules** → create a **Rate limiting rule**
+2. **If** URI Path equals `/api/contact`
+3. **Counting:** by IP, 3 requests per 10 seconds
+4. **Then** Block for 10 seconds, and deploy the rule
+
+Do not use a Vercel Firewall rate limit keyed on IP while the domain is proxied through Cloudflare. Vercel can then see Cloudflare's address instead of the visitor's, so many visitors could share one limit.
 
 ---
 

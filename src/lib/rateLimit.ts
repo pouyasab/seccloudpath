@@ -1,8 +1,7 @@
 /**
  * Fixed-window counter kept in memory. Each serverless instance has its own
  * counter and it resets on cold start, so this slows down abuse but is not a
- * hard limit. The hard limit is a rate limiting rule in Vercel Firewall
- * (see DEPLOY.md).
+ * hard limit. DEPLOY.md describes a Cloudflare rule that adds to it.
  */
 export function createRateLimiter(limit: number, windowMs: number, maxKeys = 5000) {
   const windows = new Map<string, { count: number; resetAt: number }>();
