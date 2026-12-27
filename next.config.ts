@@ -9,13 +9,15 @@ const isDev = process.env.NODE_ENV === "development";
 // Sidene er statiske, så skript kan ikke få en nonce per forespørsel. Next.js
 // legger inn inline-skript, og derfor trengs 'unsafe-inline' i script-src.
 // Utviklingsserveren trenger i tillegg eval og websocket for hot reload.
+// Cloudflare ligger foran nettsiden og legger inn Web Analytics for noen
+// besøkende (cloudflareinsights.com). Det vises ikke i forhåndsvisninger.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  `connect-src 'self'${isDev ? " ws:" : ""}`,
+  `connect-src 'self' https://cloudflareinsights.com${isDev ? " ws:" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
