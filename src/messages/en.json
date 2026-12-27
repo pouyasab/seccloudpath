@@ -3,7 +3,12 @@
     "home": "Home",
     "services": "Services",
     "about": "About",
-    "contact": "Contact"
+    "contact": "Contact",
+    "mainLabel": "Main",
+    "mobileLabel": "Mobile",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "homeLink": "home"
   },
   "common": {
     "companyBadge": "Structure and Microsoft security for SMBs in Norway",
@@ -11,10 +16,15 @@
     "viewServices": "Get an assessment",
     "getInTouch": "Get in touch",
     "pagesTitle": "Pages",
-    "contactTitle": "Contact"
+    "contactTitle": "Contact",
+    "siteDescription": "Preventive structure on the Microsoft platform: Entra ID, Intune, and Microsoft Defender for SMBs in Norway.",
+    "emailLabel": "Email",
+    "phoneLabel": "Phone",
+    "locationLabel": "Location",
+    "locationValue": "Norway"
   },
   "home": {
-    "heroTitle": "Structure, security, and control,built on the Microsoft platform",
+    "heroTitle": "Structure, security, and control, built on the Microsoft platform",
     "heroSubtitle": "We help small and medium sized businesses gain clarity and the right level of security with Entra ID, Intune, and Microsoft Defender. We work preventively and systematically, not like a traditional helpdesk queue, so the environment is easier to run and support needs decrease over time.",
     "valueTitle": "What you gain",
     "foundationTitle": "Support from the very beginning",
@@ -145,5 +155,16 @@
     "title": "Contact us",
     "intro": "If you want stronger digital security and better structure on the Microsoft platform, we would be happy to help. Send a message and we will get back to you for an informal conversation.",
     "cardTitle": "Send a message"
+  },
+  "footer": {
+    "tagline": "IT advisory focused on security, structure, and long-term clarity.",
+    "navLabel": "Footer",
+    "rights": "All rights reserved."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you’re looking for doesn’t exist.",
+    "home": "Go to home",
+    "contact": "Contact us"
   }
 }

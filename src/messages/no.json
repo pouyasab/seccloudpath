@@ -3,7 +3,12 @@
     "home": "Hjem",
     "services": "Tjenester",
     "about": "Om oss",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "mainLabel": "Hovedmeny",
+    "mobileLabel": "Mobilmeny",
+    "openMenu": "Åpne meny",
+    "closeMenu": "Lukk meny",
+    "homeLink": "til forsiden"
   },
   "common": {
     "companyBadge": "Struktur og Microsoft-sikkerhet for SMB i Norge",
@@ -11,7 +16,12 @@
     "viewServices": "Få en vurdering",
     "getInTouch": "Ta kontakt",
     "pagesTitle": "Sider",
-    "contactTitle": "Kontakt"
+    "contactTitle": "Kontakt",
+    "siteDescription": "Forebyggende struktur på Microsoft-plattformen: Entra ID, Intune og Microsoft Defender for SMB i Norge.",
+    "emailLabel": "E-post",
+    "phoneLabel": "Telefon",
+    "locationLabel": "Sted",
+    "locationValue": "Norge"
   },
   "home": {
     "heroTitle": "Struktur, sikkerhet og kontroll, uten unødvendig kompleksitet",
@@ -145,5 +155,16 @@
     "title": "Kontakt",
     "intro": "Ønsker dere sterkere digital sikkerhet og bedre struktur på Microsoft-plattformen, hjelper vi gjerne. Send en melding, så tar vi kontakt for en uformell prat.",
     "cardTitle": "Send en melding"
+  },
+  "footer": {
+    "tagline": "IT-rådgivning med vekt på sikkerhet, struktur og langsiktig oversikt.",
+    "navLabel": "Bunnmeny",
+    "rights": "Alle rettigheter forbeholdt."
+  },
+  "notFound": {
+    "title": "Fant ikke siden",
+    "body": "Siden du leter etter, finnes ikke.",
+    "home": "Til forsiden",
+    "contact": "Kontakt oss"
   }
 }

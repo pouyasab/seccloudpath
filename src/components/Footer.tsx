@@ -1,34 +1,17 @@
 import Link from "next/link";
 import { Container } from "@/components/Container";
-import { type Locale, withLocale } from "@/lib/i18n";
+import { getMessages, type Locale, withLocale } from "@/lib/i18n";
 import { site } from "@/lib/site";
 
-type FooterLabels = {
-  pagesTitle: string;
-  contactTitle: string;
-  getInTouch: string;
-  nav: {
-    home: string;
-    services: string;
-    about: string;
-    contact: string;
-  };
-};
-
-export function Footer({
-  locale,
-  labels
-}: {
-  locale: Locale;
-  labels: FooterLabels;
-}) {
+export function Footer({ locale }: { locale: Locale }) {
+  const { common, footer, nav } = getMessages(locale);
   const year = new Date().getFullYear();
 
   const items = [
-    { href: "/", label: labels.nav.home },
-    { href: "/services", label: labels.nav.services },
-    { href: "/about", label: labels.nav.about },
-    { href: "/contact", label: labels.nav.contact }
+    { href: "/", label: nav.home },
+    { href: "/services", label: nav.services },
+    { href: "/about", label: nav.about },
+    { href: "/contact", label: nav.contact }
   ] as const;
 
   return (
@@ -41,15 +24,15 @@ export function Footer({
               {site.name}
             </div>
             <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-700">
-              IT advisory focused on security, structure, and long-term clarity.
+              {footer.tagline}
             </p>
           </div>
 
           <div className="lg:col-span-3">
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-              {labels.pagesTitle}
+              {common.pagesTitle}
             </div>
-            <nav className="mt-4 grid gap-1" aria-label="Footer">
+            <nav className="mt-4 grid gap-1" aria-label={footer.navLabel}>
               {items.map((item) => (
                 <Link
                   key={item.href}
@@ -64,11 +47,11 @@ export function Footer({
 
           <div className="lg:col-span-4">
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-              {labels.contactTitle}
+              {common.contactTitle}
             </div>
             <div className="mt-4 space-y-2 text-sm text-slate-700">
               <div>
-                <span className="font-medium text-slate-900">Email: </span>
+                <span className="font-medium text-slate-900">{common.emailLabel}: </span>
                 <Link
                   href={`mailto:${site.email}`}
                   className="underline-offset-4 transition hover:text-blue-700 hover:underline"
@@ -77,12 +60,12 @@ export function Footer({
                 </Link>
               </div>
               <div>
-                <span className="font-medium text-slate-900">Phone: </span>
+                <span className="font-medium text-slate-900">{common.phoneLabel}: </span>
                 <span>{site.phone}</span>
               </div>
               <div>
-                <span className="font-medium text-slate-900">Location: </span>
-                <span>Norway</span>
+                <span className="font-medium text-slate-900">{common.locationLabel}: </span>
+                <span>{common.locationValue}</span>
               </div>
             </div>
           </div>
@@ -90,14 +73,14 @@ export function Footer({
 
         <div className="mt-12 flex flex-col gap-4 border-t border-slate-200 pt-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="text-sm text-slate-600">
-            © {year} {site.name}. All rights reserved.
+            © {year} {site.name}. {footer.rights}
           </div>
           <div className="text-sm text-slate-600">
             <Link
               href={withLocale(locale, "/contact")}
               className="rounded-lg px-2 py-1 font-medium text-slate-800 underline-offset-4 transition hover:bg-white hover:text-slate-900 hover:underline"
             >
-              {labels.getInTouch}
+              {common.getInTouch}
             </Link>
           </div>
         </div>

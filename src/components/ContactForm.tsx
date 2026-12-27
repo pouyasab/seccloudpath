@@ -31,7 +31,7 @@ const copy = {
     },
     responseTime: "We typically respond within 1-2 business days.",
     privacy:
-      "We use your name, email address and message only to answer your inquiry. The message is sent to us by email through our provider Resend and is not stored on this website. Your IP address is used briefly to prevent abuse. For access or deletion, contact"
+      "We use your name, email address and message only to answer your inquiry. The message is sent to us by email through our provider Resend, which stores it in the USA for up to 30 days. The transfer is covered by the EU Standard Contractual Clauses. The message is not stored on this website. Your IP address is used briefly to prevent abuse. For access or deletion, contact"
   },
   no: {
     formLabel: "Kontaktskjema",
@@ -45,7 +45,7 @@ const copy = {
     sending: "Sender...",
     received: "Melding mottatt",
     failed: "Kunne ikke sende melding",
-    thanksTitle: "Takk! din henvendelse er mottatt",
+    thanksTitle: "Takk! Henvendelsen din er mottatt.",
     thanksBody: "Vi tar kontakt snart.",
     retry: "Prøv igjen om litt, eller send e-post direkte.",
     errors: {
@@ -54,7 +54,7 @@ const copy = {
     },
     responseTime: "Vi svarer vanligvis innen 1-2 virkedager.",
     privacy:
-      "Vi bruker navn, e-postadresse og melding kun til å svare på henvendelsen din. Meldingen sendes til oss på e-post via leverandøren Resend og lagres ikke på nettstedet. IP-adressen din brukes kortvarig for å hindre misbruk. Ønsker du innsyn eller sletting, kontakt"
+      "Vi bruker navn, e-postadresse og melding kun til å svare på henvendelsen din. Meldingen sendes til oss på e-post via leverandøren Resend, som lagrer den i USA i inntil 30 dager. Overføringen er dekket av EUs standard personvernbestemmelser (SCC). Meldingen lagres ikke på nettstedet. IP-adressen din brukes kortvarig for å hindre misbruk. Ønsker du innsyn eller sletting, kontakt"
   }
 } as const;
 

@@ -52,7 +52,7 @@ export default async function ContactPage({
                 </span>
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                    Email
+                    {m.common.emailLabel}
                   </div>
                   <Link
                     href={`mailto:${site.email}`}
@@ -68,7 +68,7 @@ export default async function ContactPage({
                 </span>
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                    Phone
+                    {m.common.phoneLabel}
                   </div>
                   <span className="mt-0.5 block font-medium text-slate-900">
                     {site.phone}
