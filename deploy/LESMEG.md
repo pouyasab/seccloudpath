@@ -40,6 +40,17 @@ Ikke gi appen `Mail.Send` i Entra ID. Den tillatelsen gjelder alle postbokser og
 
 Sertifikatet varer i to år. Se utløpsdatoen med `openssl x509 -in entra/cert.pem -noout -enddate`. Lag et nytt og kjør skriptet igjen før det går ut. Skriptet erstatter det gamle sertifikatet, så skjemaet er nede til den nye nøkkelen er på serveren.
 
+## Overvåking
+
+UptimeRobot sjekker siden utenfra hvert 5. minutt og varsler på e-post og i appen:
+
+- `https://www.seccloudpath.com/no` viser riktig innhold.
+- `https://www.seccloudpath.com/api/health` svarer.
+- `https://seccloudpath.com` sender til `www`.
+- `https://www.seccloudpath.com/api/health/email` svarer. Den prøver innloggingen mot Microsoft hver sjette time uten å sende e-post, og feiler også når sertifikatet har under 30 dager igjen. Den oppdager ikke om appen mister tilgangen til postboksen. Årsaken til en feil står i `docker compose logs web`.
+
+Cloudflare varsler på e-post når tunnelen faller ut.
+
 ## Kontroll før bytte
 
 - Forsiden, begge språk, artikler og kontaktskjemaet virker på testnavnet.

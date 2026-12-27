@@ -31,6 +31,7 @@ done
 expect "ukjent side" 404 "$(status "$base/no/finnes-ikke")"
 expect "/ sender til /no" "https://www.seccloudpath.com/no" "$(curl -s -o /dev/null -w '%{redirect_url}' \
   --connect-to www.seccloudpath.com:80:127.0.0.1:3000 -H 'x-forwarded-proto: https' http://www.seccloudpath.com/ | sed 's#^http:#https:#')"
+expect "e-postsjekk uten oppsett" 503 "$(status "$base/api/health/email")"
 expect "CSP-header" 1 "$(curl -sI "$base/no" | grep -ci '^content-security-policy:')"
 
 # Uten e-postoppsett svarer skjemaet 503 når sperren slipper forsøket gjennom.

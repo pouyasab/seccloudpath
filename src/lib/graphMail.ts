@@ -123,3 +123,18 @@ export async function sendGraphMail(config: Config, mail: Mail) {
   if (res.status === 401) cachedToken = undefined;
   if (!res.ok) throw await failure("sendMail", res);
 }
+
+const CERT_WARNING_DAYS = 30;
+
+/** Throws when the app cannot sign in, or when the certificate must be renewed soon. */
+export async function checkGraphMail() {
+  const config = graphMailConfig();
+  if (!config) throw new Error("not configured");
+
+  const expires = Date.parse(new X509Certificate(await readFile(config.certFile)).validTo);
+  const daysLeft = Math.floor((expires - Date.now()) / 86_400_000);
+  if (!(daysLeft >= CERT_WARNING_DAYS)) throw new Error(`certificate expires in ${daysLeft} days`);
+
+  cachedToken = undefined;
+  await accessToken(config, AbortSignal.timeout(10_000));
+}
