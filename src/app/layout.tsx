@@ -1,7 +1,16 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { defaultLocale } from "@/lib/i18n";
 import { site } from "@/lib/site";
+
+// Skriften ligger i repoet, så CSP trenger ingen eksterne kilder.
+const schibsted = localFont({
+  src: "../fonts/schibsted-grotesk-latin-wght-normal.woff2",
+  weight: "400 900",
+  variable: "--font-schibsted",
+  display: "swap"
+});
 
 export const metadata: Metadata = {
   title: {
@@ -26,8 +35,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang={defaultLocale}>
-      <body className="min-h-dvh bg-white text-slate-900 antialiased">
+    <html lang={defaultLocale} className={schibsted.variable}>
+      <body className="min-h-dvh bg-white font-sans text-base text-navy antialiased">
         {children}
       </body>
     </html>

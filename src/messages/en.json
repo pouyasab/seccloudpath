@@ -67,7 +67,30 @@
       "controlDesc": "Predictable operations and less manual work when the foundation is right, not constant rush per incident."
     },
     "ctaTitle": "Ready for better structure and security?",
-    "ctaBody": "We’ll have an informal conversation and suggest concrete next steps based on your environment. We usually respond within 1–2 business days."
+    "ctaBody": "We’ll have an informal conversation and suggest concrete next steps based on your environment. We usually respond within 1–2 business days.",
+    "seeServices": "See our services",
+    "servicesTitle": "A safe house is built from the ground up",
+    "houseLabel": "Our services shown as parts of a house",
+    "trust": [
+      "Preventive security",
+      "Structured setup",
+      "Stable operations over time",
+      "Less firefighting over time"
+    ],
+    "highlights": [
+      {
+        "title": "Security in practice",
+        "desc": "Defender, policy, and monitoring working as one system."
+      },
+      {
+        "title": "Collaboration with control",
+        "desc": "Teams and sharing with clear rules for data and access."
+      },
+      {
+        "title": "Scalable for organizations",
+        "desc": "From small teams to larger businesses—same core principles."
+      }
+    ]
   },
   "services": {
     "badge": "For small and medium sized businesses",

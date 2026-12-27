@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { HouseSymbol } from "@/components/HouseScene";
 import { LocaleHtmlLang } from "@/components/LocaleHtmlLang";
 import { getMessages, isLocale, locales } from "@/lib/i18n";
 import { site } from "@/lib/site";
@@ -53,12 +54,11 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  const messages = await getMessages(locale);
-
   return (
     <div className="flex min-h-dvh flex-col">
       <LocaleHtmlLang lang={locale} />
-      <Navbar locale={locale} labels={messages.nav} />
+      <HouseSymbol />
+      <Navbar locale={locale} />
       <main className="flex-1">{children}</main>
       <Footer locale={locale} />
     </div>

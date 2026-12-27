@@ -4,35 +4,20 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
-import { withLocale, type Locale } from "@/lib/i18n";
+import { clsx } from "clsx";
+import { getMessages, withLocale, type Locale } from "@/lib/i18n";
+import { navItems } from "@/lib/nav";
 import { site } from "@/lib/site";
-
-type NavLabels = {
-  home: string;
-  services: string;
-  about: string;
-  contact: string;
-  mainLabel: string;
-  mobileLabel: string;
-  openMenu: string;
-  closeMenu: string;
-  homeLink: string;
-};
 
 function stripLocale(pathname: string) {
   return pathname.replace(/^\/(en|no)(\/|$)/, "/");
 }
 
-export function Navbar({
-  locale,
-  labels
-}: {
-  locale: Locale;
-  labels: NavLabels;
-}) {
+export function Navbar({ locale }: { locale: Locale }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const labels = getMessages(locale).nav;
 
   useEffect(() => {
     setOpen(false);
@@ -41,72 +26,70 @@ export function Navbar({
   const basePath = stripLocale(pathname || "/");
   const otherLocale: Locale = locale === "no" ? "en" : "no";
 
-  const items = [
-    { href: "/", label: labels.home },
-    { href: "/services", label: labels.services },
-    { href: "/about", label: labels.about },
-    { href: "/contact", label: labels.contact }
-  ] as const;
-
-  const contactHref = withLocale(locale, "/contact");
+  const languageLink = (
+    <Link
+      href={withLocale(otherLocale, basePath)}
+      lang={otherLocale}
+      className="inline-flex min-h-11 items-center px-2 font-medium text-navy underline-offset-[6px] hover:underline"
+    >
+      {otherLocale === "no" ? "Norsk" : "English"}
+    </Link>
+  );
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/90 bg-white/95 shadow-sm backdrop-blur-md supports-[backdrop-filter]:bg-white/90">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-6 lg:px-8">
+    <header
+      className="sticky top-0 z-50 border-b border-line bg-white"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
+    >
+      <div className="mx-auto flex h-[76px] max-w-[1304px] items-center justify-between gap-4 px-5 sm:px-8">
         <Link
           href={withLocale(locale, "/")}
-          className="inline-flex shrink-0 items-center rounded-lg px-1 py-1 transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+          className="-ml-1 shrink-0"
           aria-label={`${site.name} ${labels.homeLink}`}
         >
           <Image
             src="/seccloudpath-logo.png"
-            alt={`${site.name} logo`}
-            width={480}
-            height={180}
+            alt=""
+            width={757}
+            height={370}
+            sizes="124px"
             priority
-            className="h-20 w-auto md:h-20"
+            className="h-[60px] w-auto"
           />
         </Link>
 
-        <div className="hidden items-center gap-1 md:flex">
-          <nav className="flex items-center gap-0.5" aria-label={labels.mainLabel}>
-            {items.map((item) => {
-              const isActive = basePath === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={withLocale(locale, item.href)}
-                  aria-current={isActive ? "page" : undefined}
-                  className={[
-                    "relative rounded-lg px-3.5 py-2 text-sm font-medium tracking-tight transition-colors duration-200",
-                    isActive
-                      ? "text-slate-900"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                  ].join(" ")}
-                >
-                  <span className="relative z-10">{item.label}</span>
-                  {isActive ? (
-                    <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-blue-600 shadow-[0_0_12px_rgba(37,99,235,0.35)]" />
-                  ) : null}
-                </Link>
-              );
-            })}
+        <div className="hidden items-center gap-8 md:flex">
+          <nav aria-label={labels.mainLabel}>
+            <ul className="flex items-center gap-7">
+              {navItems
+                .filter((item) => item.key !== "contact")
+                .map((item) => {
+                  const active = basePath === item.href;
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={withLocale(locale, item.href)}
+                        aria-current={active ? "page" : undefined}
+                        className={clsx(
+                          "inline-flex min-h-11 items-center font-medium text-navy decoration-2 underline-offset-[6px]",
+                          active ? "underline decoration-red" : "hover:underline"
+                        )}
+                      >
+                        {labels[item.key]}
+                      </Link>
+                    </li>
+                  );
+                })}
+            </ul>
           </nav>
-
-          <div className="ml-4 flex items-center gap-2 border-l border-slate-200 pl-4">
+          <div className="flex items-center gap-5">
+            {languageLink}
             <Link
-              href={withLocale(otherLocale, basePath)}
-              className="rounded-lg px-2.5 py-2 text-xs font-bold tracking-wider text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-              aria-label={
-                otherLocale === "no" ? "Bytt til norsk" : "Switch to English"
-              }
-            >
-              {otherLocale.toUpperCase()}
-            </Link>
-
-            <Link
-              href={contactHref}
-              className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md ring-1 ring-blue-700/20 transition duration-200 hover:-translate-y-px hover:bg-blue-700 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+              href={withLocale(locale, "/contact")}
+              aria-current={basePath === "/contact" ? "page" : undefined}
+              className="inline-flex min-h-11 items-center rounded bg-navy px-5 font-semibold text-white transition-colors hover:bg-blue"
             >
               {labels.contact}
             </Link>
@@ -114,84 +97,48 @@ export function Navbar({
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
-          <Link
-            href={withLocale(otherLocale, basePath)}
-            className="rounded-lg px-2.5 py-2 text-xs font-bold tracking-wider text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-            aria-label={
-              otherLocale === "no" ? "Bytt til norsk" : "Switch to English"
-            }
-          >
-            {otherLocale.toUpperCase()}
-          </Link>
+          {languageLink}
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-900 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+            className="-mr-2 inline-flex size-12 items-center justify-center text-navy"
             aria-label={open ? labels.closeMenu : labels.openMenu}
             aria-controls={panelId}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
-            <svg
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              {open ? (
-                <>
-                  <path d="M18 6 6 18" />
-                  <path d="M6 6l12 12" />
-                </>
-              ) : (
-                <>
-                  <path d="M4 7h16" />
-                  <path d="M4 12h16" />
-                  <path d="M4 17h16" />
-                </>
-              )}
+            <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2.25" aria-hidden="true">
+              <path d={open ? "M5 5l14 14M19 5 5 19" : "M3 8h18M3 16h18"} />
             </svg>
           </button>
         </div>
       </div>
 
-      <div id={panelId} className={open ? "md:hidden" : "hidden"}>
-        <div className="border-t border-slate-200 bg-white">
-          <div className="mx-auto max-w-7xl px-6 py-4 lg:px-8">
-            <nav aria-label={labels.mobileLabel} className="grid gap-1">
-              {items.map((item) => {
-                const isActive = basePath === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={withLocale(locale, item.href)}
-                    aria-current={isActive ? "page" : undefined}
-                    className={[
-                      "rounded-xl px-4 py-3 text-[15px] font-medium tracking-tight transition-colors",
-                      isActive
-                        ? "bg-blue-50 text-slate-900 ring-1 ring-blue-100"
-                        : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                    ].join(" ")}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-
-              <Link
-                href={contactHref}
-                className="mt-2 inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-md ring-1 ring-blue-700/20 transition hover:bg-blue-700 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-              >
-                {labels.contact}
-              </Link>
-            </nav>
-          </div>
-        </div>
-      </div>
+      <nav
+        id={panelId}
+        aria-label={labels.mobileLabel}
+        className={clsx("border-t border-line bg-white px-5 pb-5 sm:px-8 md:hidden", !open && "hidden")}
+      >
+        <ul>
+          {navItems.map((item) => {
+            const active = basePath === item.href;
+            return (
+              <li key={item.href} className="border-b border-line">
+                <Link
+                  href={withLocale(locale, item.href)}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                  className={clsx(
+                    "block py-4 text-xl font-semibold text-navy decoration-2 underline-offset-[6px]",
+                    active && "underline decoration-red"
+                  )}
+                >
+                  {labels[item.key]}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </header>
   );
 }
