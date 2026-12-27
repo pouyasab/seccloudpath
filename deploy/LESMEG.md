@@ -1,0 +1,40 @@
+# Nettsiden på egen server
+
+Vercel leverer www.seccloudpath.com til DNS byttes i siste steg. Ingenting her endrer DNS eller Vercel.
+
+GitHub Actions bygger containeren ved hver merge til `main` og legger den i GitHub Container Registry som `ghcr.io/pouyasab/seccloudpath`. Taggen er hele commit-id-en. Serveren bygger ingenting selv, og ny versjon tas i bruk manuelt.
+
+## Første gang
+
+1. Kjør `Container`-jobben på `main` én gang (skjer ved merge). En ny pakke kan være privat. Gjør den i så fall offentlig under pakkens innstillinger på GitHub, eller logg inn på serveren med `docker login ghcr.io`. Containeren inneholder ingen hemmeligheter.
+2. Lag en **ny** tunnel i Cloudflare (Zero Trust, Networks, Tunnels). Ikke bruk tunnelen til PathVault.
+3. Legg til et testnavn i tunnelen, for eksempel `test.seccloudpath.com`, med tjenesten `http://web:3000`. Beskytt testnavnet med Cloudflare Access, slik at det ikke havner i søkemotorer.
+4. Legg filene på serveren:
+
+   ```bash
+   mkdir -p ~/apps/seccloudpath && cd ~/apps/seccloudpath
+   # kopier compose.yml og eksempelfilene hit
+   umask 077
+   cp env.example .env && cp web.env.example web.env && cp tunnel.env.example tunnel.env
+   ```
+
+5. Fyll inn `IMAGE_TAG`, Resend-verdiene og `TUNNEL_TOKEN` direkte på serveren. Ikke legg dem i git eller chat.
+6. Start: `docker compose up -d --wait web && docker compose up -d`
+
+## Kontroll før bytte
+
+- Forsiden, begge språk, artikler og kontaktskjemaet virker på testnavnet.
+- Seks raske innsendinger fra samme nett gir feilmeldingen om for mange meldinger. Fem av dem sender ekte e-post.
+- Overvåking varsler når `/api/health` ikke svarer. Beskyttes testnavnet av Access, må overvåkingen få eget unntak eller settes opp etter byttet.
+- «Always Use HTTPS» er på i Cloudflare for domenet.
+
+## Bytte og tilbakerulling
+
+Noter dagens DNS-oppføringer for `www` og `seccloudpath.com` først. Legg så begge navnene i den nye tunnelen med tjenesten `http://web:3000`. Behold videresendingen fra `seccloudpath.com` til `www`; i dag kan den ligge i Vercel og må da lages i Cloudflare.
+
+- **Tilbake til Vercel:** sett DNS-oppføringene tilbake. La Vercel-prosjektet stå til den nye løsningen har gått stabilt.
+- **Tilbake til forrige versjon:** sett forrige commit-id i `IMAGE_TAG` og kjør `docker compose up -d`.
+
+## Ny versjon
+
+Sett ny commit-id i `IMAGE_TAG`, og kjør `docker compose pull && docker compose up -d`. Siden er nede noen sekunder mens containeren byttes.
