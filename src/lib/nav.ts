@@ -11,6 +11,7 @@ export type NavItem = { href: string; key: NavKey };
 export const navItems: readonly NavItem[] = [
   { href: "/", key: "home" },
   { href: "/services", key: "services" },
+  { href: "/ai", key: "ai" },
   { href: "/blog", key: "articles" },
   { href: "/about", key: "about" },
   { href: "/contact", key: "contact" }

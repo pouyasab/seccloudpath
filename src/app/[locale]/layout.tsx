@@ -9,8 +9,7 @@ import { getArticles } from "@/lib/articles";
 import { navItems } from "@/lib/nav";
 import { site } from "@/lib/site";
 
-// Ukjente språk skal gi ekte 404. notFound() alene gir status 200 her,
-// fordi src/app/loading.tsx starter strømming før layouten er ferdig.
+// Ukjente språk skal gi ekte 404.
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
