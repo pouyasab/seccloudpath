@@ -5,6 +5,8 @@ import { Footer } from "@/components/Footer";
 import { HouseSymbol } from "@/components/HouseScene";
 import { LocaleHtmlLang } from "@/components/LocaleHtmlLang";
 import { getMessages, isLocale, locales } from "@/lib/i18n";
+import { getArticles } from "@/lib/articles";
+import { navItems } from "@/lib/nav";
 import { site } from "@/lib/site";
 
 // Ukjente språk skal gi ekte 404.
@@ -53,13 +55,16 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
+  // Menypunktet vises når språket har minst én artikkel.
+  const items = navItems.filter((i) => i.key !== "articles" || getArticles(locale).length > 0);
+
   return (
     <div className="flex min-h-dvh flex-col">
       <LocaleHtmlLang lang={locale} />
       <HouseSymbol />
-      <Navbar locale={locale} />
+      <Navbar locale={locale} items={items} />
       <main className="flex-1">{children}</main>
-      <Footer locale={locale} />
+      <Footer locale={locale} items={items} />
     </div>
   );
 }

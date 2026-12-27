@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Button } from "@/components/Button";
 import { ContactBand } from "@/components/ContactBand";
 import { Container } from "@/components/Container";
 import { HouseView } from "@/components/HouseScene";
 import { PageIntro } from "@/components/PageIntro";
+import { getArticles } from "@/lib/articles";
 import { getMessages, withLocale, type Locale } from "@/lib/i18n";
 import { getServices } from "@/lib/services";
 
@@ -28,6 +30,7 @@ export default async function ServicesPage({
   const { locale } = await params;
   const m = await getMessages(locale);
   const services = getServices(m.services.items);
+  const articles = getArticles(locale);
 
   return (
     <>
@@ -67,6 +70,20 @@ export default async function ServicesPage({
                     {m.ai.readMore}
                   </Button>
                 ) : null}
+                {articles
+                  .filter((a) => a.service.id === s.id)
+                  .slice(0, 2)
+                  .map((a) => (
+                    <p key={a.slug} className="mt-6 leading-relaxed">
+                      <span className="font-semibold">{m.articles.related}:</span>{" "}
+                      <Link
+                        href={withLocale(locale, `/blog/${a.slug}`)}
+                        className="font-medium text-blue underline underline-offset-4 hover:decoration-2"
+                      >
+                        {a.title}
+                      </Link>
+                    </p>
+                  ))}
               </div>
             </section>
           ))}

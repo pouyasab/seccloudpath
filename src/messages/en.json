@@ -3,6 +3,7 @@
     "home": "Home",
     "services": "Services",
     "ai": "AI",
+    "articles": "Articles",
     "about": "About",
     "contact": "Contact",
     "mainLabel": "Main",
@@ -291,6 +292,19 @@
     "sourcesTitle": "Sources",
     "ctaTitle": "Want to get started with AI safely?",
     "ctaBody": "We go through access and needs together with you, and suggest one task to start with. The conversation is without obligation."
+  },
+  "articles": {
+    "badge": "Advice you can put to use",
+    "title": "Articles",
+    "intro": "Short, practical articles on security and operations on the Microsoft platform. First what it means for the business, then the steps for whoever runs IT.",
+    "otherLanguage": "The articles are only available in Norwegian for now.",
+    "filterLabel": "Show articles about",
+    "all": "All",
+    "minutes": "min read",
+    "service": "Service",
+    "reviewed": "Last reviewed",
+    "ctaTitle": "Need help with this?",
+    "related": "Read more"
   },
   "about": {
     "badge": "Structure and Microsoft security for SMBs in Norway",
