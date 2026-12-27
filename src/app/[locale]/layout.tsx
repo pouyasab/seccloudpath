@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { LocaleHtmlLang } from "@/components/LocaleHtmlLang";
-import { getMessages, locales, type Locale } from "@/lib/i18n";
+import { getMessages, isLocale, locales } from "@/lib/i18n";
 import { site } from "@/lib/site";
+
+// Ukjente språk skal gi ekte 404. notFound() alene gir status 200 her,
+// fordi src/app/loading.tsx starter strømming før layouten er ferdig.
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -14,8 +19,9 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  const { locale: localeParam } = await params;
-  const locale = localeParam as Locale;
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+
   const messages = await getMessages(locale);
 
   return {
@@ -44,8 +50,9 @@ export default async function LocaleLayout({
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
 }>) {
-  const { locale: localeParam } = await params;
-  const locale = localeParam as Locale;
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+
   const messages = await getMessages(locale);
 
   return (
