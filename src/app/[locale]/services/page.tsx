@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Button } from "@/components/Button";
 import { ContactBand } from "@/components/ContactBand";
 import { Container } from "@/components/Container";
 import { HouseView } from "@/components/HouseScene";
@@ -57,6 +58,15 @@ export default async function ServicesPage({
                     <li key={b}>{b}</li>
                   ))}
                 </ul>
+                {s.key === "ai" ? (
+                  <Button
+                    href={withLocale(locale, "/ai")}
+                    variant="outline"
+                    className="mt-7 w-full sm:w-auto"
+                  >
+                    {m.ai.readMore}
+                  </Button>
+                ) : null}
               </div>
             </section>
           ))}

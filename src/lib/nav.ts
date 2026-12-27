@@ -10,6 +10,7 @@ type NavKey = keyof ReturnType<typeof getMessages>["nav"];
 export const navItems: readonly { href: string; key: NavKey }[] = [
   { href: "/", key: "home" },
   { href: "/services", key: "services" },
+  { href: "/ai", key: "ai" },
   { href: "/about", key: "about" },
   { href: "/contact", key: "contact" }
 ];

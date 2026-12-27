@@ -2,6 +2,7 @@
   "nav": {
     "home": "Home",
     "services": "Services",
+    "ai": "AI",
     "about": "About",
     "contact": "Contact",
     "mainLabel": "Main",
@@ -147,8 +148,149 @@
         "Follow up on security alerts",
         "Prioritization and recommended actions",
         "Ongoing improvement of security posture"
+      ],
+      "aiTitle": "AI and AI agents",
+      "aiDesc": "We help you get started with AI that is useful day to day, without losing control of data and access.",
+      "aiBullets": [
+        "Mapping tasks where AI can help",
+        "Cleaning up access before Copilot is rolled out",
+        "Ground rules and training for employees",
+        "Setup and control of AI agents"
       ]
     }
+  },
+  "ai": {
+    "readMore": "How to get started with AI",
+    "badge": "For small and medium sized businesses",
+    "title": "AI and AI agents, under control",
+    "description": "How small and medium sized businesses can adopt AI and AI agents safely: good first tasks, access, ground rules, and regulation.",
+    "intro": "AI can take over routine work and make it easier to find what you already know. It also sees whatever the user has access to. That is why we start with access and ground rules, and then use AI where it actually helps.",
+    "compareTitle": "An assistant answers, an agent acts",
+    "compare": [
+      {
+        "title": "AI assistant",
+        "desc": "You ask, and it answers. It drafts text, summarizes meetings, and finds information. A person reads the answer and decides what happens next.",
+        "example": "Example: Copilot drafts a proposal from your notes."
+      },
+      {
+        "title": "AI agent",
+        "desc": "You give it a goal, sources, and tools. It can carry out several steps itself, such as fetching data, updating a system, or sending a message. That means you also have to control what it is allowed to do.",
+        "example": "Example: An agent sorts inquiries and prepares a suggested reply for approval."
+      }
+    ],
+    "useTitle": "Where should you begin?",
+    "useIntro": "Start where mistakes are easy to spot and easy to fix. Wait with tasks that affect individuals or money.",
+    "use": [
+      {
+        "title": "A good place to start",
+        "items": [
+          "Drafts of emails, proposals, and minutes",
+          "Summaries of long documents",
+          "Searching your own routines and templates"
+        ]
+      },
+      {
+        "title": "Needs more preparation",
+        "items": [
+          "An agent that answers common questions from staff",
+          "Sorting customer inquiries",
+          "Updating data in business systems"
+        ]
+      },
+      {
+        "title": "Get help with the assessment first",
+        "items": [
+          "Screening job applicants and evaluating employees",
+          "Health information and other sensitive data",
+          "Payments and contracts without human approval"
+        ]
+      }
+    ],
+    "stepsTitle": "Get started in six steps",
+    "steps": [
+      {
+        "title": "Pick one task",
+        "desc": "Find something that takes time every week and has a clear owner. Write down how long it takes today, so you can see whether AI helps."
+      },
+      {
+        "title": "Choose a tool you have an agreement for",
+        "desc": "Employees without an approved tool often find one themselves. Give them one that is covered by a data processing agreement, and be clear about which tools are not for work."
+      },
+      {
+        "title": "Clean up access",
+        "desc": "Copilot follows the permissions you already have. If a folder is shared with everyone, its content can appear in answers to everyone. Review sharing in SharePoint and OneDrive before you start."
+      },
+      {
+        "title": "Write short ground rules",
+        "desc": "One page goes a long way: which tools are approved, what must never be pasted in, and that a person is responsible for whatever is sent out."
+      },
+      {
+        "title": "Try it with a small group",
+        "desc": "Let a few employees test for some weeks. Give them training, collect the mistakes they find, and adjust before more people get access."
+      },
+      {
+        "title": "Measure, then expand gradually",
+        "desc": "Compare with the time you wrote down at the start. Keep what works, stop what does not, and then take the next task."
+      }
+    ],
+    "agentTitle": "Before an agent acts on its own",
+    "agentIntro": "Treat an agent like a new employee: it needs its own identity, a manager, and clear limits.",
+    "agentChecks": [
+      {
+        "title": "One task and one owner",
+        "desc": "Someone in the business is responsible for what the agent does, and for retiring it when it is no longer needed."
+      },
+      {
+        "title": "Only the access it needs",
+        "desc": "If the agent only needs to read, it does not get to write. Microsoft Entra Agent ID can give agents their own identity, separate from your users."
+      },
+      {
+        "title": "Approval when it matters",
+        "desc": "A person approves before the agent sends anything outside the business, changes important data, or spends money."
+      },
+      {
+        "title": "Protection against manipulation",
+        "desc": "Emails and documents can contain hidden instructions that try to trick the agent. Fixed limits must stop what the agent is not allowed to do. An instruction alone is not enough."
+      },
+      {
+        "title": "A log and a stop button",
+        "desc": "You should be able to see what the agent has done, and stop it quickly. Agents can be blocked in the Microsoft 365 admin center."
+      }
+    ],
+    "rulesTitle": "Which rules apply?",
+    "rulesNote": "Checked in December 2026. This is an overview, not legal advice.",
+    "rules": [
+      {
+        "title": "Privacy law already applies",
+        "desc": "If the AI tool processes personal data, you need a legal basis, and a data processing agreement when the provider processes it on your behalf. If the risk is high, you must also carry out a data protection impact assessment (DPIA)."
+      },
+      {
+        "title": "Involve your employees",
+        "desc": "Employees must get information and the training they need when new systems affect their work. Involve them and their union representatives early."
+      },
+      {
+        "title": "A Norwegian AI act is on its way",
+        "desc": "The EU AI Act does not yet apply as Norwegian law. The government’s ambition is to present the bill to the Storting in spring 2027. If you operate or have customers in the EU, parts of the rules may already apply to you."
+      }
+    ],
+    "faqTitle": "Questions many people ask",
+    "faq": [
+      {
+        "q": "Is our data used to train AI models?",
+        "a": "For Copilot with a work account, Microsoft states that prompts, responses, and data from Microsoft 365 are not used to train the foundation models. Searches Copilot makes on the web follow separate terms. For other tools, check the agreement."
+      },
+      {
+        "q": "Which license do we need?",
+        "a": "It depends on what you want to protect. Microsoft 365 Business Premium includes Conditional Access, sensitivity labels, and more protection against data leaks than Basic and Standard. More advanced control of agents may require separate licenses."
+      },
+      {
+        "q": "Do we have to use Copilot?",
+        "a": "No. The choice depends on the task and on where your data is. If you already use Microsoft 365, the advantage is that the access and policies you have set up also apply to Copilot."
+      }
+    ],
+    "sourcesTitle": "Sources",
+    "ctaTitle": "Want to get started with AI safely?",
+    "ctaBody": "We go through access and needs together with you, and suggest one task to start with. The conversation is without obligation."
   },
   "about": {
     "badge": "Structure and Microsoft security for SMBs in Norway",

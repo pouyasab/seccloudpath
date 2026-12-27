@@ -2,6 +2,7 @@
   "nav": {
     "home": "Hjem",
     "services": "Tjenester",
+    "ai": "KI",
     "about": "Om oss",
     "contact": "Kontakt",
     "mainLabel": "Hovedmeny",
@@ -147,8 +148,149 @@
         "Oppfølging av sikkerhetsvarsler",
         "Prioritering og anbefalte tiltak",
         "Løpende forbedring av sikkerhetsnivå"
+      ],
+      "aiTitle": "KI og KI-agenter",
+      "aiDesc": "Vi hjelper dere i gang med KI som gir nytte i hverdagen, uten å miste kontrollen på data og tilganger.",
+      "aiBullets": [
+        "Kartlegging av oppgaver der KI kan hjelpe",
+        "Opprydding i tilganger før Copilot tas i bruk",
+        "Kjøreregler og opplæring for ansatte",
+        "Oppsett og styring av KI-agenter"
       ]
     }
+  },
+  "ai": {
+    "readMore": "Slik kommer dere i gang med KI",
+    "badge": "For små og mellomstore bedrifter",
+    "title": "KI og KI-agenter, med kontroll",
+    "description": "Slik kan små og mellomstore bedrifter ta i bruk KI og KI-agenter trygt: gode oppgaver å starte med, tilganger, kjøreregler og regelverk.",
+    "intro": "KI kan ta rutinearbeid og gjøre det lettere å finne igjen det dere allerede vet. Den ser også det brukeren har tilgang til. Derfor starter vi med tilganger og kjøreregler, og tar i bruk KI der den faktisk hjelper.",
+    "compareTitle": "Assistenten svarer, agenten handler",
+    "compare": [
+      {
+        "title": "KI-assistent",
+        "desc": "Dere spør, og den svarer. Den skriver utkast, oppsummerer møter og finner informasjon. Et menneske leser svaret og bestemmer hva som skjer videre.",
+        "example": "Eksempel: Copilot lager et utkast til tilbud fra notatene deres."
+      },
+      {
+        "title": "KI-agent",
+        "desc": "Dere gir den et mål, kilder og verktøy. Den kan utføre flere steg selv, for eksempel hente data, oppdatere et system eller sende en beskjed. Da må dere også styre hva den har lov til.",
+        "example": "Eksempel: En agent sorterer henvendelser og legger et forslag til svar klart for godkjenning."
+      }
+    ],
+    "useTitle": "Hvor bør dere begynne?",
+    "useIntro": "Start der feil er lette å oppdage og enkle å rette. Vent med oppgaver som påvirker enkeltpersoner eller penger.",
+    "use": [
+      {
+        "title": "Godt sted å starte",
+        "items": [
+          "Utkast til e-post, tilbud og referater",
+          "Oppsummering av lange dokumenter",
+          "Søk i egne rutiner og maler"
+        ]
+      },
+      {
+        "title": "Krever mer forberedelse",
+        "items": [
+          "Agent som svarer på vanlige spørsmål fra ansatte",
+          "Sortering av henvendelser fra kunder",
+          "Oppdatering av data i fagsystemer"
+        ]
+      },
+      {
+        "title": "Få hjelp til vurderingen først",
+        "items": [
+          "Utvelgelse av jobbsøkere og vurdering av ansatte",
+          "Helseopplysninger og andre sensitive data",
+          "Betalinger og avtaler uten godkjenning fra et menneske"
+        ]
+      }
+    ],
+    "stepsTitle": "Kom i gang i seks steg",
+    "steps": [
+      {
+        "title": "Velg én oppgave",
+        "desc": "Finn noe som tar tid hver uke, og som har en tydelig eier. Skriv ned hvor lang tid det tar i dag, så dere kan se om KI hjelper."
+      },
+      {
+        "title": "Velg et verktøy dere har avtale for",
+        "desc": "Ansatte som mangler et godkjent verktøy, finner ofte et selv. Gi dem ett som er dekket av en databehandleravtale, og si tydelig fra om hvilke som ikke skal brukes til jobb."
+      },
+      {
+        "title": "Rydd i tilgangene",
+        "desc": "Copilot følger tilgangene som allerede finnes. Er en mappe delt med alle, kan innholdet dukke opp i svar til alle. Gå gjennom deling i SharePoint og OneDrive før dere starter."
+      },
+      {
+        "title": "Lag korte kjøreregler",
+        "desc": "Én side holder lenge: hvilke verktøy som er godkjent, hva som aldri skal limes inn, og at et menneske har ansvar for det som sendes ut."
+      },
+      {
+        "title": "Prøv med en liten gruppe",
+        "desc": "La noen få ansatte teste i noen uker. Gi opplæring, samle feilene de finner, og juster før flere får tilgang."
+      },
+      {
+        "title": "Mål, og utvid gradvis",
+        "desc": "Sammenlign med tiden dere skrev ned i starten. Behold det som virker, stopp det som ikke gjør det, og ta så neste oppgave."
+      }
+    ],
+    "agentTitle": "Før en agent får handle på egen hånd",
+    "agentIntro": "Behandle en agent som en ny medarbeider: Den trenger en egen identitet, en leder og klare fullmakter.",
+    "agentChecks": [
+      {
+        "title": "Én oppgave og én eier",
+        "desc": "Noen i virksomheten har ansvar for hva agenten gjør, og for å avvikle den når den ikke lenger trengs."
+      },
+      {
+        "title": "Bare de tilgangene den trenger",
+        "desc": "Skal agenten bare lese, får den ikke skrive. Microsoft Entra Agent ID kan gi agenter en egen identitet, atskilt fra brukerne."
+      },
+      {
+        "title": "Godkjenning når det betyr noe",
+        "desc": "Et menneske godkjenner før agenten sender noe ut av virksomheten, endrer viktige data eller bruker penger."
+      },
+      {
+        "title": "Vern mot manipulering",
+        "desc": "E-post og dokumenter kan inneholde skjulte instruksjoner som prøver å lure agenten. Faste sperrer må stoppe det agenten ikke har lov til. En instruks alene er ikke nok."
+      },
+      {
+        "title": "Logg og stoppknapp",
+        "desc": "Dere skal kunne se hva agenten har gjort, og stoppe den raskt. I administrasjonssenteret for Microsoft 365 kan agenter blokkeres."
+      }
+    ],
+    "rulesTitle": "Hvilke regler gjelder?",
+    "rulesNote": "Kontrollert i desember 2026. Dette er en oversikt, ikke juridisk rådgivning.",
+    "rules": [
+      {
+        "title": "Personvern gjelder allerede",
+        "desc": "Behandler KI-verktøyet personopplysninger, må dere ha et rettslig grunnlag og en databehandleravtale når leverandøren behandler dem for dere. Er risikoen høy, må dere også vurdere personvernkonsekvensene (DPIA)."
+      },
+      {
+        "title": "Ta med de ansatte",
+        "desc": "Ansatte skal ha informasjon og nødvendig opplæring når nye systemer påvirker arbeidet. Involver dem og de tillitsvalgte tidlig."
+      },
+      {
+        "title": "Norsk KI-lov er på vei",
+        "desc": "EUs KI-forordning gjelder ikke som norsk lov ennå. Regjeringens ambisjon er å legge frem lovforslaget for Stortinget våren 2027. Har dere virksomhet eller kunder i EU, kan deler av regelverket gjelde dere allerede."
+      }
+    ],
+    "faqTitle": "Spørsmål mange stiller",
+    "faq": [
+      {
+        "q": "Blir dataene våre brukt til å trene KI-modeller?",
+        "a": "For Copilot med jobbkonto oppgir Microsoft at spørsmål, svar og data fra Microsoft 365 ikke brukes til å trene grunnmodellene. Søk Copilot gjør på nettet, følger egne vilkår. For andre verktøy må dere sjekke avtalen."
+      },
+      {
+        "q": "Hvilken lisens trenger vi?",
+        "a": "Det kommer an på hva dere vil beskytte. Microsoft 365 Business Premium gir blant annet betinget tilgang, følsomhetsetiketter og mer beskyttelse mot datalekkasje enn Basic og Standard. Mer avansert styring av agenter kan kreve egne lisenser."
+      },
+      {
+        "q": "Må vi bruke Copilot?",
+        "a": "Nei. Valget avhenger av oppgaven og av hvor dataene ligger. Bruker dere allerede Microsoft 365, er fordelen at tilganger og regler dere har satt opp, også gjelder for Copilot."
+      }
+    ],
+    "sourcesTitle": "Kilder",
+    "ctaTitle": "Vil dere i gang med KI på en trygg måte?",
+    "ctaBody": "Vi går gjennom tilganger og behov sammen med dere, og foreslår én oppgave å starte med. Praten er uforpliktende."
   },
   "about": {
     "badge": "Struktur og Microsoft-sikkerhet for SMB i Norge",

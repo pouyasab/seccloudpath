@@ -24,6 +24,7 @@ const labels: Record<string, { box: string; dark?: boolean }> = {
   samhandling: { box: "left-0 top-[46.500%] w-[21%]" },
   identitet: { box: "left-0 top-[61%] w-[21%]" },
   beskyttelse: { box: "right-0 top-[24%] w-[17%]" },
+  ki: { box: "right-0 top-[41.500%] w-[19%]" },
   enheter: { box: "right-0 top-[55%] w-[19%]" },
   grunnmur: { box: "right-0 top-[84.500%] w-[20%]", dark: true }
 };
@@ -84,7 +85,7 @@ export default async function HomePage({
               aria-hidden="true"
             >
               <g fill="none" stroke="#0a2350" strokeWidth="1.500">
-                <path d="M118 192H300L340 206M160 300H236M154 390H226M626 182H506M610 353H592L520 424" />
+                <path d="M118 192H300L340 206M160 300H236M154 390H226M626 182H506M610 353H592L520 424M610 268H592L534 318" />
                 <path d="M604 548H566" stroke="#fff" />
               </g>
               <g fill="#c8382a" stroke="#fff" strokeWidth="2">
@@ -93,6 +94,7 @@ export default async function HomePage({
                 <circle cx="226" cy="390" r="5" />
                 <circle cx="506" cy="182" r="5" />
                 <circle cx="520" cy="424" r="5" />
+                <circle cx="534" cy="318" r="5" />
                 <circle cx="566" cy="548" r="5" />
               </g>
             </svg>
