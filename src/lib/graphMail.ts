@@ -72,9 +72,8 @@ async function failure(step: string, res: Response) {
   return new Error([step, res.status, code, body?.error_codes?.[0]].filter(Boolean).join(" "));
 }
 
-async function accessToken(config: Config, signal: AbortSignal) {
-  if (cachedToken && cachedToken.expiresAt > Date.now()) return cachedToken.value;
-
+/** Signs in and replaces the cached token. A failed sign-in keeps the old one. */
+async function signIn(config: Config, signal: AbortSignal) {
   const url = `https://login.microsoftonline.com/${config.tenantId}/oauth2/v2.0/token`;
   const res = await fetch(url, {
     method: "POST",
@@ -96,6 +95,11 @@ async function accessToken(config: Config, signal: AbortSignal) {
     expiresAt: Date.now() + (token.expires_in - 300) * 1000
   };
   return cachedToken.value;
+}
+
+async function accessToken(config: Config, signal: AbortSignal) {
+  if (cachedToken && cachedToken.expiresAt > Date.now()) return cachedToken.value;
+  return signIn(config, signal);
 }
 
 export async function sendGraphMail(config: Config, mail: Mail) {
@@ -135,6 +139,5 @@ export async function checkGraphMail() {
   const daysLeft = Math.floor((expires - Date.now()) / 86_400_000);
   if (!(daysLeft >= CERT_WARNING_DAYS)) throw new Error(`certificate expires in ${daysLeft} days`);
 
-  cachedToken = undefined;
-  await accessToken(config, AbortSignal.timeout(10_000));
+  await signIn(config, AbortSignal.timeout(10_000));
 }
