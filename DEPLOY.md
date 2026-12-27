@@ -77,6 +77,15 @@ To make the contact form send emails, add these **Environment Variables** in Ver
 
 Then redeploy. Without `RESEND_API_KEY`, the form cannot deliver emails.
 
+### Contact form rate limit (recommended)
+
+The API route allows 5 messages per IP address per 10 minutes, but each serverless instance counts on its own. Add one rule in Vercel to stop repeated requests before they reach the function. The Hobby plan includes one rate limiting rule per project.
+
+1. Vercel → your project → **Firewall** → **Configure** → **New Rule**
+2. **If** Request Path equals `/api/contact`
+3. **Then** Rate Limit: Fixed Window, 600 seconds, 10 requests, key IP, action Too Many Requests (429)
+4. **Save Rule** → **Review Changes** → **Publish**
+
 ---
 
 ## Step 4 — Custom domain (optional)

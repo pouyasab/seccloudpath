@@ -2,7 +2,9 @@
 
 import { useId, useState } from "react";
 import { clsx } from "clsx";
+import { contactLimits, honeypotField, type ContactErrorCode } from "@/lib/contact";
 import type { Locale } from "@/lib/i18n";
+import { site } from "@/lib/site";
 
 const inputBase =
   "w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2";
@@ -23,7 +25,14 @@ const copy = {
     thanksTitle: "Thank you! Your inquiry has been received.",
     thanksBody: "We will contact you shortly.",
     retry: "Please try again in a moment or email us directly.",
-    responseTime: "We typically respond within 1-2 business days."
+    errors: {
+      invalid_input: "Please check your name, email address and message, then try again.",
+      rate_limited: "Too many messages in a short time. Please wait 10 minutes or email us directly."
+    },
+    responseTime: "We typically respond within 1-2 business days.",
+    // DRAFT: privacy text awaiting approval by Pouya before merge.
+    privacy:
+      "We use your name, email address and message only to answer your inquiry. The message is sent to us by email through our provider Resend and is not stored on this website. Your IP address is used briefly to prevent abuse. For access or deletion, contact"
   },
   no: {
     formLabel: "Kontaktskjema",
@@ -40,7 +49,14 @@ const copy = {
     thanksTitle: "Takk! din henvendelse er mottatt",
     thanksBody: "Vi tar kontakt snart.",
     retry: "Prøv igjen om litt, eller send e-post direkte.",
-    responseTime: "Vi svarer vanligvis innen 1-2 virkedager."
+    errors: {
+      invalid_input: "Sjekk navn, e-postadresse og melding, og prøv igjen.",
+      rate_limited: "For mange meldinger på kort tid. Vent 10 minutter, eller send e-post direkte."
+    },
+    responseTime: "Vi svarer vanligvis innen 1-2 virkedager.",
+    // UTKAST: personverntekst som Pouya må godkjenne før merge.
+    privacy:
+      "Vi bruker navn, e-postadresse og melding kun til å svare på henvendelsen din. Meldingen sendes til oss på e-post via leverandøren Resend og lagres ikke på nettstedet. IP-adressen din brukes kortvarig for å hindre misbruk. Ønsker du innsyn eller sletting, kontakt"
   }
 } as const;
 
@@ -52,6 +68,7 @@ export function ContactForm({ locale = "no" }: { locale?: Locale }) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
     "idle"
   );
+  const [errorText, setErrorText] = useState("");
   const c = copy[locale];
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -63,7 +80,8 @@ export function ContactForm({ locale = "no" }: { locale?: Locale }) {
     const payload = {
       name: String(formData.get("name") ?? ""),
       email: String(formData.get("email") ?? ""),
-      message: String(formData.get("message") ?? "")
+      message: String(formData.get("message") ?? ""),
+      [honeypotField]: String(formData.get(honeypotField) ?? "")
     };
 
     try {
@@ -74,12 +92,21 @@ export function ContactForm({ locale = "no" }: { locale?: Locale }) {
       });
 
       if (!res.ok) {
-        throw new Error("Failed to submit contact form");
+        const data = (await res.json().catch(() => null)) as {
+          error?: ContactErrorCode;
+        } | null;
+        const code = data?.error;
+        setErrorText(
+          code === "invalid_input" || code === "rate_limited" ? c.errors[code] : c.retry
+        );
+        setStatus("error");
+        return;
       }
 
       form.reset();
       setStatus("sent");
     } catch {
+      setErrorText(c.retry);
       setStatus("error");
     }
   }
@@ -106,6 +133,7 @@ export function ContactForm({ locale = "no" }: { locale?: Locale }) {
         <input
           id={nameId}
           name="name"
+          maxLength={contactLimits.name}
           autoComplete="name"
           required
           className={inputBase}
@@ -120,6 +148,7 @@ export function ContactForm({ locale = "no" }: { locale?: Locale }) {
         <input
           id={emailId}
           name="email"
+          maxLength={contactLimits.email}
           type="email"
           autoComplete="email"
           required
@@ -135,11 +164,16 @@ export function ContactForm({ locale = "no" }: { locale?: Locale }) {
         <textarea
           id={messageId}
           name="message"
+          maxLength={contactLimits.message}
           required
           rows={5}
           className={clsx(inputBase, "resize-y")}
           placeholder={c.messagePh}
         />
+      </div>
+
+      <div className="hidden" aria-hidden="true">
+        <input name={honeypotField} type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
       <button
@@ -154,8 +188,19 @@ export function ContactForm({ locale = "no" }: { locale?: Locale }) {
             : c.submit}
       </button>
 
-      <p className="text-xs text-slate-600">
-        {status === "error" ? c.retry : c.responseTime}
+      <p className="text-xs text-slate-600" role="status">
+        {status === "error" ? errorText : c.responseTime}
+      </p>
+
+      <p className="text-xs leading-relaxed text-slate-600">
+        {c.privacy}{" "}
+        <a
+          href={`mailto:${site.email}`}
+          className="underline underline-offset-2 hover:text-blue-700"
+        >
+          {site.email}
+        </a>
+        .
       </p>
     </form>
   );
