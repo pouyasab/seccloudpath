@@ -33,7 +33,7 @@ expect "/ sender til /no" "https://www.seccloudpath.com/no" "$(curl -s -o /dev/n
   --connect-to www.seccloudpath.com:80:127.0.0.1:3000 -H 'x-forwarded-proto: https' http://www.seccloudpath.com/ | sed 's#^http:#https:#')"
 expect "CSP-header" 1 "$(curl -sI "$base/no" | grep -ci '^content-security-policy:')"
 
-# Uten Resend-nøkkel svarer skjemaet 503 når sperren slipper forsøket gjennom.
+# Uten e-postoppsett svarer skjemaet 503 når sperren slipper forsøket gjennom.
 for i in 1 2 3 4 5; do expect "innsending $i" 503 "$(contact 203.0.113.7 "198.51.100.$i")"; done
 expect "innsending 6 stoppes med falsk adresse" 429 "$(contact 203.0.113.7 198.51.100.6)"
 expect "annen besøkende slipper gjennom" 503 "$(contact 203.0.113.8 198.51.100.1)"
