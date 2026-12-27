@@ -42,14 +42,14 @@ Sertifikatet varer i to år. Se utløpsdatoen med `openssl x509 -in entra/cert.p
 
 ## Overvåking
 
-UptimeRobot sjekker siden utenfra hvert 5. minutt og varsler på e-post og i appen:
+Ikke satt opp ennå. En ekstern tjeneste, for eksempel UptimeRobot, kan sjekke at:
 
 - `https://www.seccloudpath.com/no` viser riktig innhold.
 - `https://www.seccloudpath.com/api/health` svarer.
 - `https://seccloudpath.com` sender til `www`.
 - `https://www.seccloudpath.com/api/health/email` svarer. Den prøver innloggingen mot Microsoft hver sjette time uten å sende e-post, og feiler også når sertifikatet har under 30 dager igjen. Den oppdager ikke om appen mister tilgangen til postboksen. Årsaken til en feil står i `docker compose logs web`.
 
-Cloudflare varsler på e-post når tunnelen faller ut.
+Cloudflare kan i tillegg varsle på e-post når tunnelen faller ut (Tunnel health alert).
 
 ## Kontroll før bytte
 
