@@ -1,5 +1,7 @@
 # Deploy SecCloudPath (Vercel)
 
+> Moving to our own server: see [deploy/LESMEG.md](./deploy/LESMEG.md) (Norwegian).
+
 This project is a **Next.js 15** app. The fastest path online is **GitHub + Vercel** (free tier to start).
 
 ---

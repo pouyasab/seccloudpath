@@ -41,8 +41,18 @@ for (const range of cloudflareRanges) {
  * Vercel sets x-real-ip itself, so it cannot be forged there. cf-connecting-ip
  * can be forged by anyone who calls Vercel directly, so it only counts when the
  * connection really comes from Cloudflare.
+ *
+ * On our own server the app is only reachable through a Cloudflare tunnel. Then
+ * no header shows Cloudflare's address, and a visitor can forge x-real-ip and
+ * x-forwarded-for, so only cf-connecting-ip counts. Never set
+ * TRUST_CLOUDFLARE_TUNNEL where the app can be reached without Cloudflare.
  */
 export function getClientIp(headers: Headers): string {
+  if (process.env.TRUST_CLOUDFLARE_TUNNEL === "1") {
+    const ip = headers.get("cf-connecting-ip") ?? "";
+    return isIP(ip) ? ip : "unknown";
+  }
+
   const connecting =
     headers.get("x-real-ip") ??
     headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??

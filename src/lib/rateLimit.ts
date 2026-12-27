@@ -1,6 +1,6 @@
 /**
- * Fixed-window counter kept in memory. Each serverless instance has its own
- * counter and it resets on cold start, so this slows down abuse but is not a
+ * Fixed-window counter kept in memory. On Vercel each serverless instance has
+ * its own counter, and it resets on every restart, so this slows down abuse but is not a
  * hard limit. DEPLOY.md describes a Cloudflare rule that adds to it.
  */
 export function createRateLimiter(limit: number, windowMs: number, maxKeys = 5000) {

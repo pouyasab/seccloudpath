@@ -22,6 +22,12 @@ export function middleware(req: NextRequest) {
 
   const url = req.nextUrl.clone();
   url.pathname = `/${defaultLocale}${pathname === "/" ? "" : pathname}`;
+  // Outside Vercel, Next.js uses the server's own address (localhost:3000) here.
+  const host = req.headers.get("host");
+  if (host) {
+    url.port = "";
+    url.host = host;
+  }
   return NextResponse.redirect(url);
 }
 

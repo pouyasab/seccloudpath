@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   outputFileTracingRoot: __dirname,
+  // Bare for containeren (se Dockerfile). Vercel bygger som før.
+  output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   }

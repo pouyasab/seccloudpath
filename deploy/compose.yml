@@ -1,0 +1,41 @@
+# Nettsiden på egen server. Eget prosjekt, eget nettverk og egen tunnel,
+# adskilt fra PathVault. Ingen porter åpnes. Se LESMEG.md.
+name: seccloudpath
+
+services:
+  web:
+    image: ghcr.io/pouyasab/seccloudpath:${IMAGE_TAG:?Sett IMAGE_TAG i .env}
+    restart: unless-stopped
+    env_file: web.env
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1000,gid=1000
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: 1.5
+    pids_limit: 200
+    logging: &logg
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    networks: [nettside]
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
+    command: tunnel --no-autoupdate run
+    restart: unless-stopped
+    env_file: tunnel.env
+    depends_on:
+      web:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 200
+    logging: *logg
+    networks: [nettside]
+
+networks:
+  nettside:
