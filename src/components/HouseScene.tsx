@@ -79,6 +79,27 @@ function Sitting({
   );
 }
 
+/** KI-agenten: en liten robot som rekker frem et dokument. */
+function Agent({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <path d="M-13-6h26q4 0 4 6h-34q0-6 4-6z" fill={c.navy} />
+      <path d="M-15-34q0-4 4-4h22q4 0 4 4v24q0 4-4 4h-22q-4 0-4-4z" fill={c.blue} />
+      <path d="M5-38h6q4 0 4 4v24q0 4-4 4H5z" fill={c.deep} />
+      <path d="M-7-28H5M-7-22h8" stroke={c.sky} strokeWidth="2.500" strokeLinecap="round" />
+      <path d="M-3-42h6v5h-6z" fill={c.navy} />
+      <path d="M-14-58q0-5 5-5H9q5 0 5 5v11q0 5-5 5H-9q-5 0-5-5z" fill={c.navy} />
+      <circle cx="-5.500" cy="-52.500" r="2.800" fill={c.white} />
+      <circle cx="5.500" cy="-52.500" r="2.800" fill={c.white} />
+      <path d="M-1-69h2v7h-2z" fill={c.navy} />
+      <circle cx="0" cy="-70" r="3" fill={c.red} />
+      <path d="M-13-29-25-25" stroke={c.blue} strokeWidth="5" strokeLinecap="round" />
+      <path d="M-41-40h15v19h-15z" fill={c.white} stroke={c.navy} strokeWidth="1.500" />
+      <path d="M-38-35h9M-38-31h9M-38-27h5" stroke={c.blue} strokeWidth="1.500" />
+    </g>
+  );
+}
+
 function Spruce({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
@@ -162,7 +183,7 @@ export function HouseSymbol() {
           <Sitting x={212} y={370} top={c.white} skin="#f3cda9" hair="#c98b3a" />
           <path d="M240 334h16l3 10h-22z" fill={c.stone} />
 
-          {/* Skillevegg og lesekrok */}
+          {/* Skillevegg og rom med KI-agent */}
           <path d="M376 250h8v120h-8z" fill={c.red} />
           <path d="M404 272h54v46h-54z" fill={c.sky} />
           <path d="M404 306l16-14 12 9 14-13 12 10v20h-54z" fill="#86b9dd" />
@@ -171,11 +192,12 @@ export function HouseSymbol() {
           <path d="M482 280h7v16h-7zM498 278h8v18h-8zM526 282h7v14h-7z" fill={c.blue} />
           <path d="M490 277h7v19h-7zM516 279h8v17h-8z" fill={c.red} />
           <path d="M507 281h7v15h-7z" fill={c.navy} />
-          <path d="M402 346q0-8 8-8h54q8 0 8 8v18h-70z" fill={c.blue} />
-          <path d="M396 350q0-6 6-6t6 6v14h-12zM466 350q0-6 6-6t6 6v14h-12z" fill={c.deep} />
-          <path d="M402 364h5v6h-5zM467 364h5v6h-5z" fill={c.woodDark} />
-          <path d="M516 352h22l-3 18h-16z" fill={c.red} />
-          <path d="M527 353q-16-10-14-28 12 6 13 20 0-20 12-30 7 18-8 34 4-10 15-12 0 14-18 16z" fill={c.leaf} />
+          <g transform="translate(-123 0)">
+            <path d="M516 352h22l-3 18h-16z" fill={c.red} />
+            <path d="M527 353q-16-10-14-28 12 6 13 20 0-20 12-30 7 18-8 34 4-10 15-12 0 14-18 16z" fill={c.leaf} />
+          </g>
+          <Standing x={440} y={370} top={c.white} skin="#9a6442" hair="#1d1310" />
+          <Agent x={508} y={370} />
 
           {/* Første etasje: inngang */}
           <path d="M216 404h56v96h-56z" fill={c.navy} />
