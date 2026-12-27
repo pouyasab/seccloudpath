@@ -12,6 +12,11 @@ type NavLabels = {
   services: string;
   about: string;
   contact: string;
+  mainLabel: string;
+  mobileLabel: string;
+  openMenu: string;
+  closeMenu: string;
+  homeLink: string;
 };
 
 function stripLocale(pathname: string) {
@@ -51,7 +56,7 @@ export function Navbar({
         <Link
           href={withLocale(locale, "/")}
           className="inline-flex shrink-0 items-center rounded-lg px-1 py-1 transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-          aria-label={`${site.name} home`}
+          aria-label={`${site.name} ${labels.homeLink}`}
         >
           <Image
             src="/seccloudpath-logo.png"
@@ -64,7 +69,7 @@ export function Navbar({
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">
-          <nav className="flex items-center gap-0.5" aria-label="Main">
+          <nav className="flex items-center gap-0.5" aria-label={labels.mainLabel}>
             {items.map((item) => {
               const isActive = basePath === item.href;
               return (
@@ -121,7 +126,7 @@ export function Navbar({
           <button
             type="button"
             className="inline-flex size-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-900 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? labels.closeMenu : labels.openMenu}
             aria-controls={panelId}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -157,7 +162,7 @@ export function Navbar({
       <div id={panelId} className={open ? "md:hidden" : "hidden"}>
         <div className="border-t border-slate-200 bg-white">
           <div className="mx-auto max-w-7xl px-6 py-4 lg:px-8">
-            <nav aria-label="Mobile" className="grid gap-1">
+            <nav aria-label={labels.mobileLabel} className="grid gap-1">
               {items.map((item) => {
                 const isActive = basePath === item.href;
                 return (

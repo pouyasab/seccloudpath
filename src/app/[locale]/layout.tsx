@@ -29,11 +29,11 @@ export async function generateMetadata({
       default: site.name,
       template: `%s · ${site.name}`
     },
-    description: site.description,
+    description: messages.common.siteDescription,
     alternates: { canonical: `/${locale}` },
     openGraph: {
       title: site.name,
-      description: site.description,
+      description: messages.common.siteDescription,
       type: "website",
       locale: locale === "no" ? "nb_NO" : "en_US"
     },
@@ -58,30 +58,9 @@ export default async function LocaleLayout({
   return (
     <div className="flex min-h-dvh flex-col">
       <LocaleHtmlLang lang={locale} />
-      <Navbar
-        locale={locale}
-        labels={{
-          home: messages.nav.home,
-          services: messages.nav.services,
-          about: messages.nav.about,
-          contact: messages.nav.contact
-        }}
-      />
+      <Navbar locale={locale} labels={messages.nav} />
       <main className="flex-1">{children}</main>
-      <Footer
-        locale={locale}
-        labels={{
-          pagesTitle: messages.common.pagesTitle,
-          contactTitle: messages.common.contactTitle,
-          getInTouch: messages.common.getInTouch,
-          nav: {
-            home: messages.nav.home,
-            services: messages.nav.services,
-            about: messages.nav.about,
-            contact: messages.nav.contact
-          }
-        }}
-      />
+      <Footer locale={locale} />
     </div>
   );
 }
