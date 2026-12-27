@@ -1,89 +1,69 @@
 import Link from "next/link";
 import { Container } from "@/components/Container";
-import { getMessages, type Locale, withLocale } from "@/lib/i18n";
+import { getMessages, withLocale, type Locale } from "@/lib/i18n";
+import { navItems } from "@/lib/nav";
 import { site } from "@/lib/site";
+
+const link = "underline-offset-4 hover:underline";
 
 export function Footer({ locale }: { locale: Locale }) {
   const { common, footer, nav } = getMessages(locale);
-  const year = new Date().getFullYear();
-
-  const items = [
-    { href: "/", label: nav.home },
-    { href: "/services", label: nav.services },
-    { href: "/about", label: nav.about },
-    { href: "/contact", label: nav.contact }
-  ] as const;
 
   return (
-    <footer className="relative border-t border-slate-200 bg-slate-100">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-slate-300/70 to-transparent" />
-      <Container className="py-14">
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-5">
-            <div className="text-sm font-semibold tracking-tight text-slate-900">
-              {site.name}
-            </div>
-            <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-700">
-              {footer.tagline}
-            </p>
+    <footer className="on-dark bg-navy text-white">
+      <Container className="py-14 sm:py-16">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,6fr)_minmax(0,3fr)_minmax(0,3fr)]">
+          <div className="sm:col-span-2 lg:col-span-1">
+            <p className="text-2xl font-bold tracking-tight">{site.name}</p>
+            <p className="mt-3 max-w-sm leading-relaxed text-sky">{footer.tagline}</p>
           </div>
 
-          <div className="lg:col-span-3">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-              {common.pagesTitle}
-            </div>
-            <nav className="mt-4 grid gap-1" aria-label={footer.navLabel}>
-              {items.map((item) => (
-                <Link
-                  key={item.href}
-                  href={withLocale(locale, item.href)}
-                  className="w-fit rounded-lg px-2 py-1.5 text-sm text-slate-700 transition duration-200 ease-out hover:bg-white hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-                >
-                  {item.label}
-                </Link>
+          <nav aria-label={footer.navLabel}>
+            <p className="font-semibold">{common.pagesTitle}</p>
+            <ul className="mt-2 text-sky">
+              {navItems.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={withLocale(locale, item.href)}
+                    className={`inline-block py-2 ${link}`}
+                  >
+                    {nav[item.key]}
+                  </Link>
+                </li>
               ))}
-            </nav>
-          </div>
+            </ul>
+          </nav>
 
-          <div className="lg:col-span-4">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-              {common.contactTitle}
-            </div>
-            <div className="mt-4 space-y-2 text-sm text-slate-700">
-              <div>
-                <span className="font-medium text-slate-900">{common.emailLabel}: </span>
-                <Link
-                  href={`mailto:${site.email}`}
-                  className="underline-offset-4 transition hover:text-blue-700 hover:underline"
-                >
-                  {site.email}
-                </Link>
+          <div>
+            <p className="font-semibold">{common.contactTitle}</p>
+            <dl className="mt-2 text-sky">
+              <div className="py-2">
+                <dt className="sr-only">{common.emailLabel}</dt>
+                <dd>
+                  <a href={`mailto:${site.email}`} className={link}>
+                    {site.email}
+                  </a>
+                </dd>
               </div>
-              <div>
-                <span className="font-medium text-slate-900">{common.phoneLabel}: </span>
-                <span>{site.phone}</span>
+              <div className="py-2">
+                <dt className="sr-only">{common.phoneLabel}</dt>
+                <dd>
+                  <a href={`tel:${site.phone.replace(/\s/g, "")}`} className={link}>
+                    {site.phone}
+                  </a>
+                </dd>
               </div>
-              <div>
-                <span className="font-medium text-slate-900">{common.locationLabel}: </span>
-                <span>{common.locationValue}</span>
+              <div className="py-2">
+                <dt className="sr-only">{common.locationLabel}</dt>
+                <dd>{common.locationValue}</dd>
               </div>
-            </div>
+            </dl>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-slate-200 pt-8 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm text-slate-600">
-            © {year} {site.name}. {footer.rights}
-          </div>
-          <div className="text-sm text-slate-600">
-            <Link
-              href={withLocale(locale, "/contact")}
-              className="rounded-lg px-2 py-1 font-medium text-slate-800 underline-offset-4 transition hover:bg-white hover:text-slate-900 hover:underline"
-            >
-              {common.getInTouch}
-            </Link>
-          </div>
-        </div>
+        <p className="mt-12 border-t border-navy-4 pt-6 text-sm text-sky">
+          © {new Date().getFullYear()} {site.name}. {footer.rights}
+        </p>
       </Container>
     </footer>
   );

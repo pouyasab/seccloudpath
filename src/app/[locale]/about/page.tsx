@@ -1,16 +1,7 @@
 import type { Metadata } from "next";
-import {
-  Boxes,
-  CheckCircle2,
-  Layers,
-  ShieldCheck
-} from "lucide-react";
+import { ContactBand } from "@/components/ContactBand";
 import { Container } from "@/components/Container";
-import { Card } from "@/components/Card";
-import { Button } from "@/components/Button";
-import { FeatureIcon } from "@/components/FeatureIcon";
-import { ScrollReveal } from "@/components/ScrollReveal";
-import { Section } from "@/components/Section";
+import { PageIntro } from "@/components/PageIntro";
 import { getMessages, withLocale, type Locale } from "@/lib/i18n";
 
 export async function generateMetadata({
@@ -26,30 +17,6 @@ export async function generateMetadata({
   };
 }
 
-function PillarCard({
-  title,
-  description,
-  icon
-}: {
-  title: string;
-  description: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <Card variant="elevated">
-      <div className="flex items-start gap-4">
-        {icon}
-        <div>
-          <h3 className="text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
-            {title}
-          </h3>
-          <p className="mt-1 text-sm leading-relaxed text-slate-700">{description}</p>
-        </div>
-      </div>
-    </Card>
-  );
-}
-
 export default async function AboutPage({
   params
 }: {
@@ -57,115 +24,55 @@ export default async function AboutPage({
 }) {
   const { locale } = await params;
   const m = await getMessages(locale);
+  const pillars = [
+    [m.about.pillars.practicalTitle, m.about.pillars.practicalDesc],
+    [m.about.pillars.securityTitle, m.about.pillars.securityDesc],
+    [m.about.pillars.structureTitle, m.about.pillars.structureDesc],
+    [m.about.pillars.scaleTitle, m.about.pillars.scaleDesc]
+  ];
 
   return (
     <>
-      <section className="relative overflow-hidden pb-12 pt-12 sm:pb-16 sm:pt-16">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-blue-50 via-slate-50 to-white" />
-        <div className="pointer-events-none absolute left-0 top-20 h-64 w-64 rounded-full bg-cyan-400/15 blur-3xl" />
+      <PageIntro badge={m.about.badge} title={m.about.title}>
+        <p>{m.about.intro}</p>
+      </PageIntro>
 
-        <Container>
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-14">
-            <ScrollReveal className="lg:col-span-5">
-              <p className="scp-badge inline-flex">
-                {m.about.badge}
-              </p>
-              <h1 className="mt-5 text-pretty text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
-                {m.about.title}
-              </h1>
-              <p className="mt-4 text-pretty text-base leading-relaxed text-slate-700 sm:text-lg">
-                {m.about.intro}
-              </p>
-            </ScrollReveal>
-
-            <ScrollReveal delay={80} className="lg:col-span-7">
-              <Card variant="gradientBorder" padding="lg" title={m.about.cardTitle}>
-                <p>{m.about.cardBody1}</p>
-                {m.about.cardBody2 ? (
-                  <p className="mt-3">{m.about.cardBody2}</p>
-                ) : null}
-              </Card>
-            </ScrollReveal>
+      <section className="on-dark bg-navy py-16 text-white sm:py-20">
+        <Container className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+          <h2 className="h-section">{m.about.cardTitle}</h2>
+          <div className="text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">
+            <p>{m.about.cardBody1}</p>
+            {m.about.cardBody2 ? <p className="mt-4">{m.about.cardBody2}</p> : null}
           </div>
         </Container>
       </section>
 
-      <Section tone="muted" divider>
-        <Container>
-          <ScrollReveal>
-            <div className="max-w-2xl">
-              <h2 className="text-pretty text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-                {m.about.approachTitle}
-              </h2>
-              <p className="mt-3 text-pretty text-sm leading-relaxed text-slate-700 sm:text-base">
-                {m.about.approachIntro}
-              </p>
-            </div>
-          </ScrollReveal>
-
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            <ScrollReveal>
-              <PillarCard
-                title={m.about.pillars.practicalTitle}
-                description={m.about.pillars.practicalDesc}
-                icon={<FeatureIcon icon={CheckCircle2} />}
-              />
-            </ScrollReveal>
-            <ScrollReveal delay={60}>
-              <PillarCard
-                title={m.about.pillars.securityTitle}
-                description={m.about.pillars.securityDesc}
-                icon={<FeatureIcon icon={ShieldCheck} tone="ocean" />}
-              />
-            </ScrollReveal>
-            <ScrollReveal delay={120}>
-              <PillarCard
-                title={m.about.pillars.structureTitle}
-                description={m.about.pillars.structureDesc}
-                icon={<FeatureIcon icon={Boxes} />}
-              />
-            </ScrollReveal>
-            <ScrollReveal delay={180}>
-              <PillarCard
-                title={m.about.pillars.scaleTitle}
-                description={m.about.pillars.scaleDesc}
-                icon={<FeatureIcon icon={Layers} tone="neutral" />}
-              />
-            </ScrollReveal>
+      <section className="py-16 sm:py-24">
+        <Container className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+          <div>
+            <h2 className="h-section">{m.about.approachTitle}</h2>
+            <p className="mt-5 text-lg leading-relaxed text-muted">
+              {m.about.approachIntro}
+            </p>
           </div>
-        </Container>
-      </Section>
-
-      <Section tone="default" divider pad="md">
-        <Container>
-          <ScrollReveal>
-            <div className="scp-surface-accent relative overflow-hidden rounded-[1.75rem] p-8 sm:p-10">
-              <div className="pointer-events-none absolute -left-10 bottom-0 h-56 w-56 rounded-full bg-blue-500/15 blur-3xl" />
-              <div className="relative grid gap-8 lg:grid-cols-12 lg:items-center">
-                <div className="lg:col-span-7">
-                  <h2 className="text-pretty text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-                    {m.about.partnerTitle}
-                  </h2>
-                  <p className="mt-3 text-pretty text-sm leading-relaxed text-slate-700 sm:text-base">
-                    {m.about.partnerBody1}
-                  </p>
-                  <p className="mt-3 text-pretty text-sm leading-relaxed text-slate-700 sm:text-base">
-                    {m.about.partnerBody2}
-                  </p>
-                </div>
-                <div className="lg:col-span-5 lg:flex lg:justify-end">
-                  <Button
-                    href={withLocale(locale, "/contact")}
-                    className="w-full sm:w-auto"
-                  >
-                    {m.common.contactUs}
-                  </Button>
-                </div>
+          <dl className="self-start border-t-2 border-navy">
+            {pillars.map(([title, desc]) => (
+              <div key={title} className="border-b border-line py-6">
+                <dt className="text-xl font-bold tracking-[-0.01em] sm:text-2xl">{title}</dt>
+                <dd className="mt-2 text-lg leading-relaxed text-muted">{desc}</dd>
               </div>
-            </div>
-          </ScrollReveal>
+            ))}
+          </dl>
         </Container>
-      </Section>
+      </section>
+
+      <ContactBand
+        title={m.about.partnerTitle}
+        body={m.about.partnerBody1}
+        extra={m.about.partnerBody2}
+        href={withLocale(locale, "/contact")}
+        label={m.common.contactUs}
+      />
     </>
   );
 }

@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Mail, Phone } from "lucide-react";
-import { Container } from "@/components/Container";
-import { Card } from "@/components/Card";
 import { ContactForm } from "@/components/ContactForm";
-import { ScrollReveal } from "@/components/ScrollReveal";
+import { Container } from "@/components/Container";
+import { HouseView } from "@/components/HouseScene";
 import { getMessages, type Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
 
@@ -28,63 +25,43 @@ export default async function ContactPage({
 }) {
   const { locale } = await params;
   const m = await getMessages(locale);
+  const link = "text-xl font-semibold underline decoration-1 underline-offset-4 hover:decoration-[3px]";
 
   return (
-    <section className="relative overflow-hidden py-16 sm:py-24">
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-blue-50 via-white to-slate-100" />
-      <div className="pointer-events-none absolute right-0 top-0 h-96 w-96 rounded-full bg-blue-500/12 blur-3xl" />
-
-      <Container>
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-14">
-          <ScrollReveal className="lg:col-span-5">
-            <p className="scp-badge inline-flex">{m.contact.badge}</p>
-            <h1 className="mt-5 text-pretty text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
-              {m.contact.title}
-            </h1>
-            <p className="mt-4 text-pretty text-base leading-relaxed text-slate-700 sm:text-lg">
-              {m.contact.intro}
-            </p>
-
-            <div className="mt-8 space-y-4 text-sm text-slate-700">
-              <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
-                <span className="mt-0.5 inline-flex size-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-200">
-                  <Mail className="size-5" strokeWidth={1.75} aria-hidden />
-                </span>
-                <div>
-                  <div className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                    {m.common.emailLabel}
-                  </div>
-                  <Link
-                    href={`mailto:${site.email}`}
-                    className="mt-0.5 block font-medium text-slate-900 underline-offset-4 transition hover:text-blue-700 hover:underline"
-                  >
-                    {site.email}
-                  </Link>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
-                <span className="mt-0.5 inline-flex size-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700 ring-1 ring-cyan-200">
-                  <Phone className="size-5" strokeWidth={1.75} aria-hidden />
-                </span>
-                <div>
-                  <div className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                    {m.common.phoneLabel}
-                  </div>
-                  <span className="mt-0.5 block font-medium text-slate-900">
-                    {site.phone}
-                  </span>
-                </div>
-              </div>
+    <section className="overflow-hidden lg:bg-[linear-gradient(90deg,theme(colors.sky.DEFAULT)_50%,white_50%)]">
+      <div className="mx-auto grid max-w-[1304px] lg:grid-cols-2">
+        <div className="flex flex-col bg-sky px-5 pt-12 sm:px-8 sm:pt-16 lg:pr-16">
+          <p className="font-semibold text-blue-dark">{m.contact.badge}</p>
+          <h1 className="h-page mt-3">{m.contact.title}</h1>
+          <p className="lead mt-5">{m.contact.intro}</p>
+          <dl className="mt-8 grid gap-5 pb-12">
+            <div>
+              <dt>{m.common.emailLabel}</dt>
+              <dd className="mt-1">
+                <a href={`mailto:${site.email}`} className={link}>
+                  {site.email}
+                </a>
+              </dd>
             </div>
-          </ScrollReveal>
-
-          <ScrollReveal delay={80} className="lg:col-span-7">
-            <Card variant="gradientBorder" title={m.contact.cardTitle}>
-              <ContactForm locale={locale} />
-            </Card>
-          </ScrollReveal>
+            <div>
+              <dt>{m.common.phoneLabel}</dt>
+              <dd className="mt-1">
+                <a href={`tel:${site.phone.replace(/\s/g, "")}`} className={link}>
+                  {site.phone}
+                </a>
+              </dd>
+            </div>
+          </dl>
+          <HouseView
+            viewBox="130 70 500 446"
+            className="mt-auto hidden w-full max-w-[420px] self-center overflow-visible lg:block"
+          />
         </div>
-      </Container>
+        <div className="relative z-10 isolate bg-white px-5 py-12 sm:px-8 sm:py-16 lg:pl-16 lg:before:absolute lg:before:inset-y-0 lg:before:left-0 lg:before:-z-10 lg:before:w-screen lg:before:bg-white">
+          <h2 className="h-section mb-8">{m.contact.cardTitle}</h2>
+          <ContactForm locale={locale} />
+        </div>
+      </div>
     </section>
   );
 }

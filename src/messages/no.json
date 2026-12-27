@@ -67,7 +67,30 @@
       "controlDesc": "En riktig bygget grunnmur gir mindre manuelt arbeid og færre hastetiltak – og dermed mer forutsigbar drift over tid."
     },
     "ctaTitle": "Klar for bedre struktur og sikkerhet?",
-    "ctaBody": "Vi tar en uforpliktende prat og foreslår konkrete neste steg basert på miljøet deres. Vi svarer normalt innen 1–2 virkedager."
+    "ctaBody": "Vi tar en uforpliktende prat og foreslår konkrete neste steg basert på miljøet deres. Vi svarer normalt innen 1–2 virkedager.",
+    "seeServices": "Se tjenestene",
+    "servicesTitle": "Et trygt hus bygges fra grunnen",
+    "houseLabel": "Tjenestene vist som deler av et hus",
+    "trust": [
+      "Forebyggende sikkerhet",
+      "Strukturert oppsett",
+      "Stabil drift over tid",
+      "Mindre behov for brannslukking"
+    ],
+    "highlights": [
+      {
+        "title": "Sikkerhet i praksis",
+        "desc": "Defender, policy og overvåkning som henger sammen."
+      },
+      {
+        "title": "Samhandling med kontroll",
+        "desc": "Teams og deling med tydelige regler for data og tilgang."
+      },
+      {
+        "title": "Skalerbart for bedrifter",
+        "desc": "Fra mindre team til større organisasjoner – samme prinsipper."
+      }
+    ]
   },
   "services": {
     "badge": "For små og mellomstore bedrifter",

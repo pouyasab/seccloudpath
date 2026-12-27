@@ -25,6 +25,12 @@ npm run dev
 
 Locale prefixes: `/no` (default) and `/en` (see `middleware.ts`).
 
+## Design
+
+- The house illustration (`src/components/HouseScene.tsx`) is drawn in code. Each service shows a crop of it, set in `src/lib/services.ts`.
+- Menu items come from `src/lib/nav.ts`. Add a line there for a new page, such as a blog.
+- The typeface, Schibsted Grotesk (SIL OFL), is self-hosted in `src/fonts`.
+
 ## Deploy (go online)
 
 See **[DEPLOY.md](./DEPLOY.md)** — GitHub + Vercel step-by-step.

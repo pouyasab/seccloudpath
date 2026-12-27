@@ -1,13 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
+import { buttonBase, buttonVariants } from "@/components/Button";
 import { clsx } from "clsx";
 import { contactLimits, honeypotField, type ContactErrorCode } from "@/lib/contact";
 import type { Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
-
-const inputBase =
-  "w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2";
 
 const copy = {
   en: {
@@ -112,20 +110,20 @@ export function ContactForm({ locale = "no" }: { locale?: Locale }) {
   if (status === "sent") {
     return (
       <div
-        className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6 text-slate-900"
+        className="rounded bg-sky-pale p-6 sm:p-8"
         role="status"
         aria-live="polite"
       >
-        <p className="text-lg font-semibold tracking-tight">{c.thanksTitle}</p>
-        <p className="mt-2 text-sm text-slate-700">{c.thanksBody}</p>
+        <p className="text-2xl font-bold tracking-tight">{c.thanksTitle}</p>
+        <p className="mt-2 text-lg">{c.thanksBody}</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4" aria-label={c.formLabel}>
+    <form onSubmit={onSubmit} className="grid gap-6" aria-label={c.formLabel}>
       <div className="grid gap-2">
-        <label htmlFor={nameId} className="text-sm font-medium text-slate-900">
+        <label htmlFor={nameId} className="font-semibold">
           {c.name}
         </label>
         <input
@@ -134,13 +132,13 @@ export function ContactForm({ locale = "no" }: { locale?: Locale }) {
           maxLength={contactLimits.name}
           autoComplete="name"
           required
-          className={inputBase}
+          className="field"
           placeholder={c.namePh}
         />
       </div>
 
       <div className="grid gap-2">
-        <label htmlFor={emailId} className="text-sm font-medium text-slate-900">
+        <label htmlFor={emailId} className="font-semibold">
           {c.email}
         </label>
         <input
@@ -150,13 +148,13 @@ export function ContactForm({ locale = "no" }: { locale?: Locale }) {
           type="email"
           autoComplete="email"
           required
-          className={inputBase}
+          className="field"
           placeholder={c.emailPh}
         />
       </div>
 
       <div className="grid gap-2">
-        <label htmlFor={messageId} className="text-sm font-medium text-slate-900">
+        <label htmlFor={messageId} className="font-semibold">
           {c.message}
         </label>
         <textarea
@@ -165,7 +163,7 @@ export function ContactForm({ locale = "no" }: { locale?: Locale }) {
           maxLength={contactLimits.message}
           required
           rows={5}
-          className={clsx(inputBase, "resize-y")}
+          className="field resize-y"
           placeholder={c.messagePh}
         />
       </div>
@@ -177,7 +175,7 @@ export function ContactForm({ locale = "no" }: { locale?: Locale }) {
       <button
         type="submit"
         disabled={status === "sending"}
-        className="inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-2.5 text-[15px] font-semibold tracking-tight text-white shadow-md ring-1 ring-blue-700/20 transition duration-200 hover:-translate-y-px hover:bg-blue-700 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white active:translate-y-px sm:w-auto"
+        className={clsx(buttonBase, buttonVariants.primary, "w-full disabled:opacity-70 sm:w-fit")}
       >
         {status === "sending"
           ? c.sending
@@ -186,15 +184,18 @@ export function ContactForm({ locale = "no" }: { locale?: Locale }) {
             : c.submit}
       </button>
 
-      <p className="text-xs text-slate-600" role="status">
+      <p
+        className={status === "error" ? "font-semibold text-red" : "text-muted"}
+        role="status"
+      >
         {status === "error" ? errorText : c.responseTime}
       </p>
 
-      <p className="text-xs leading-relaxed text-slate-600">
+      <p className="border-t border-line pt-5 text-sm leading-relaxed text-muted">
         {c.privacy}{" "}
         <a
           href={`mailto:${site.email}`}
-          className="underline underline-offset-2 hover:text-blue-700"
+          className="underline underline-offset-2 hover:text-blue"
         >
           {site.email}
         </a>
