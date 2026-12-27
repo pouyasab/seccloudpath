@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Container } from "@/components/Container";
 import { getMessages, withLocale, type Locale } from "@/lib/i18n";
-import { navItems } from "@/lib/nav";
+import type { NavItem } from "@/lib/nav";
 import { site } from "@/lib/site";
 
 const link = "underline-offset-4 hover:underline";
 
-export function Footer({ locale }: { locale: Locale }) {
+export function Footer({ locale, items }: { locale: Locale; items: readonly NavItem[] }) {
   const { common, footer, nav } = getMessages(locale);
 
   return (
@@ -21,7 +21,7 @@ export function Footer({ locale }: { locale: Locale }) {
           <nav aria-label={footer.navLabel}>
             <p className="font-semibold">{common.pagesTitle}</p>
             <ul className="mt-2 text-sky">
-              {navItems.map((item) => (
+              {items.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={withLocale(locale, item.href)}

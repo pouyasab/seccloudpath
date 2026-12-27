@@ -2,6 +2,7 @@
   "nav": {
     "home": "Hjem",
     "services": "Tjenester",
+    "articles": "Artikler",
     "about": "Om oss",
     "contact": "Kontakt",
     "mainLabel": "Hovedmeny",
@@ -149,6 +150,19 @@
         "Løpende forbedring av sikkerhetsnivå"
       ]
     }
+  },
+  "articles": {
+    "badge": "Råd dere kan bruke i hverdagen",
+    "title": "Artikler",
+    "intro": "Korte, praktiske artikler om sikkerhet og drift på Microsoft-plattformen. Først hva saken betyr for virksomheten, så stegene for den som drifter IT.",
+    "otherLanguage": "Artiklene finnes foreløpig bare på norsk.",
+    "filterLabel": "Vis artikler om",
+    "all": "Alle",
+    "minutes": "min lesetid",
+    "service": "Tjeneste",
+    "reviewed": "Sist kontrollert",
+    "ctaTitle": "Trenger dere hjelp med dette?",
+    "related": "Les også"
   },
   "about": {
     "badge": "Struktur og Microsoft-sikkerhet for SMB i Norge",

@@ -20,6 +20,7 @@ npm run dev
 
 - `/` Home
 - `/services`
+- `/blog` (articles)
 - `/about`
 - `/contact`
 
@@ -37,3 +38,7 @@ See **[DEPLOY.md](./DEPLOY.md)** — GitHub + Vercel step-by-step.
 
 Quick checklist: install **Git** → create **GitHub** repo → `git push` → **Import** repo on [vercel.com/new](https://vercel.com/new).
 
+
+## Articles (blog)
+
+Articles are Markdown files in `content/artikler/`. See [content/artikler/LESMEG.md](./content/artikler/LESMEG.md) for the format. They are read at build time, so the blog runs anywhere Next.js runs.

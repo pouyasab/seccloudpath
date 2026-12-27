@@ -6,14 +6,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { clsx } from "clsx";
 import { getMessages, withLocale, type Locale } from "@/lib/i18n";
-import { navItems } from "@/lib/nav";
+import type { NavItem } from "@/lib/nav";
 import { site } from "@/lib/site";
 
 function stripLocale(pathname: string) {
   return pathname.replace(/^\/(en|no)(\/|$)/, "/");
 }
 
-export function Navbar({ locale }: { locale: Locale }) {
+export function Navbar({ locale, items }: { locale: Locale; items: readonly NavItem[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -26,9 +26,15 @@ export function Navbar({ locale }: { locale: Locale }) {
   const basePath = stripLocale(pathname || "/");
   const otherLocale: Locale = locale === "no" ? "en" : "no";
 
+  const isActive = (href: string) =>
+    basePath === href || (href !== "/" && basePath.startsWith(`${href}/`));
+
+  // En artikkel finnes ikke nødvendigvis på det andre språket.
+  const translatedPath = basePath.startsWith("/blog/") ? "/blog" : basePath;
+
   const languageLink = (
     <Link
-      href={withLocale(otherLocale, basePath)}
+      href={withLocale(otherLocale, translatedPath)}
       lang={otherLocale}
       className="inline-flex min-h-11 items-center px-2 font-medium text-navy underline-offset-[6px] hover:underline"
     >
@@ -63,10 +69,10 @@ export function Navbar({ locale }: { locale: Locale }) {
         <div className="hidden items-center gap-8 md:flex">
           <nav aria-label={labels.mainLabel}>
             <ul className="flex items-center gap-7">
-              {navItems
+              {items
                 .filter((item) => item.key !== "contact")
                 .map((item) => {
-                  const active = basePath === item.href;
+                  const active = isActive(item.href);
                   return (
                     <li key={item.href}>
                       <Link
@@ -119,8 +125,8 @@ export function Navbar({ locale }: { locale: Locale }) {
         className={clsx("border-t border-line bg-white px-5 pb-5 sm:px-8 md:hidden", !open && "hidden")}
       >
         <ul>
-          {navItems.map((item) => {
-            const active = basePath === item.href;
+          {items.map((item) => {
+            const active = isActive(item.href);
             return (
               <li key={item.href} className="border-b border-line">
                 <Link
