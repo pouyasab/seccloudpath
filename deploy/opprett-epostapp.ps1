@@ -12,8 +12,8 @@
 
     Ikke gi appen Mail.Send i Entra ID i tillegg. Da kan den sende som alle i firmaet.
     Skriptet kan kjøres flere ganger. App-id-en lagres i epostapp.json, og bare den appen
-    gjenbrukes. Skriptet stopper hvis appen har hemmeligheter, sertifikater, eiere eller
-    tillatelser den ikke skal ha.
+    gjenbrukes. Skriptet stopper hvis appen har hemmeligheter, eiere eller tillatelser den
+    ikke skal ha, og erstatter alle sertifikater på appen med det du oppgir.
 
 .PARAMETER CertificatePath
     Offentlig sertifikat (PEM) fra serveren. Den private nøkkelen skal aldri hit.
@@ -29,9 +29,6 @@
 
 .PARAMETER AppId
     App-id for en app som finnes fra før. Hentes ellers fra epostapp.json.
-
-.PARAMETER PreviousThumbprint
-    Avtrykk (SHA-1) for det forrige sertifikatet, når sertifikatet fornyes.
 
 .EXAMPLE
     .\opprett-epostapp.ps1 -CertificatePath .\cert.pem
@@ -62,10 +59,7 @@ param (
     [string]$AppName = 'seccloudpath-kontaktskjema',
 
     [ValidatePattern('^[0-9a-fA-F-]{36}$')]
-    [string]$AppId,
-
-    [ValidatePattern('^[0-9a-fA-F]{40}$')]
-    [string[]]$PreviousThumbprint = @()
+    [string]$AppId
 )
 
 $ErrorActionPreference = 'Stop'
@@ -107,6 +101,16 @@ function Get-AzList {
     # ConvertFrom-Json gir ulikt resultat for tomme lister i PowerShell 5.1 og 7.
     $json = Invoke-Az @args --output json | Out-String
     if ($json.Trim()) { $json | ConvertFrom-Json | ForEach-Object { $_ } }
+}
+
+function Get-GraphValue([string]$Path) {
+    # Leser alle sidene i en liste fra Microsoft Graph. Feil stopper skriptet.
+    $url = "https://graph.microsoft.com/v1.0/$Path"
+    while ($url) {
+        $page = Invoke-WithRetry { Invoke-Az rest --method get --url $url --output json | Out-String | ConvertFrom-Json }
+        $page.value | Where-Object { $_ }
+        $url = $page.'@odata.nextLink'
+    }
 }
 
 function Save-Result {
@@ -169,53 +173,48 @@ try {
     # ─── Kontroll av appen før den får tilgang ──────────────────────────────
     $app = Invoke-WithRetry { Invoke-Az ad app show --id $app.appId --output json | Out-String | ConvertFrom-Json }
     $sp = Invoke-WithRetry { Invoke-Az ad sp show --id $sp.id --output json | Out-String | ConvertFrom-Json }
-    $graph = 'https://graph.microsoft.com/v1.0'
 
     if (@($app.requiredResourceAccess | Where-Object { $_ }).Count -gt 0) {
         throw 'Appen ber om API-tillatelser i Entra ID. Fjern dem først.'
     }
-    $granted = Invoke-WithRetry { Invoke-Az rest --method get --url "$graph/servicePrincipals/$($sp.id)/appRoleAssignments" --output json | Out-String | ConvertFrom-Json }
-    if (@($granted.value | Where-Object { $_ }).Count -gt 0) {
+    if (@(Get-GraphValue "servicePrincipals/$($sp.id)/appRoleAssignments").Count -gt 0) {
         throw 'Appen har fått tillatelser i Entra ID, som kan gjelde alle postbokser. Fjern dem under Enterprise applications først.'
+    }
+    if (@(Get-GraphValue "servicePrincipals/$($sp.id)/transitiveMemberOf").Count -gt 0) {
+        throw 'Appen er medlem av en gruppe eller har en rolle i Entra ID. Fjern den derfra først.'
     }
 
     if (@(@($app.passwordCredentials) + @($sp.passwordCredentials) | Where-Object { $_ }).Count -gt 0) {
         throw 'Appen har en hemmelighet (client secret). Den skal bare bruke sertifikat. Fjern hemmeligheten først.'
     }
-    $known = @($thumbprint) + $PreviousThumbprint
-    $keys = @(@($app.keyCredentials) + @($sp.keyCredentials) | Where-Object { $_ })
-    $unknown = @($keys | Where-Object { $_.customKeyIdentifier -notin $known })
-    if ($unknown.Count -gt 0) {
-        throw "Appen har ukjente sertifikater: $($unknown.customKeyIdentifier -join ', '). Er det forrige sertifikatet ditt, bruk -PreviousThumbprint."
+    if (@($sp.keyCredentials | Where-Object { $_ }).Count -gt 0) {
+        throw 'Appen har sertifikater under Enterprise applications. Fjern dem først.'
+    }
+    if (@(Get-GraphValue "applications/$($app.id)/federatedIdentityCredentials").Count -gt 0) {
+        throw 'Appen har føderert pålogging (federated credentials). Fjern den først.'
     }
 
     $me = (Invoke-Az ad signed-in-user show --output json | Out-String | ConvertFrom-Json).id
-    $spOwners = Invoke-Az rest --method get --url "$graph/servicePrincipals/$($sp.id)/owners" --output json | Out-String | ConvertFrom-Json
-    $owners = @(@(Get-AzList ad app owner list --id $app.appId) + @($spOwners.value) | Where-Object { $_ -and $_.id -ne $me })
+    $owners = @(@(Get-GraphValue "applications/$($app.id)/owners") + @(Get-GraphValue "servicePrincipals/$($sp.id)/owners") | Where-Object { $_ -and $_.id -ne $me })
     if ($owners.Count -gt 0) {
         throw "Appen har andre eiere enn deg: $($owners.displayName -join ', '). En eier kan legge inn egne sertifikater. Fjern dem først."
     }
-    Write-Log 'OK: appen har ingen tillatelser, hemmeligheter, ukjente sertifikater eller andre eiere'
+    Write-Log 'OK: appen har ingen tillatelser, roller, hemmeligheter eller andre eiere'
 
-    if ($keys | Where-Object { $_.customKeyIdentifier -eq $thumbprint }) {
-        Write-Log 'Sertifikatet ligger allerede på appen.'
-    }
-    elseif ($PSCmdlet.ShouldProcess($AppName, "Legg til sertifikat $thumbprint")) {
-        # Uten --years varer oppføringen i Entra ID bare ett år. Azure CLI korter den ned til sertifikatets utløpsdato.
-        Invoke-WithRetry { Invoke-Az ad app credential reset --id $app.appId --cert "@$certFile" --years 2 --append --output none }
-        Write-Log "La til sertifikat $thumbprint"
-    }
-    if (-not $WhatIfPreference) {
+    # Uten --append erstattes alle sertifikater på appen, så et ukjent sertifikat overlever ikke.
+    # Uten --years varer oppføringen bare ett år. Azure CLI korter den ned til sertifikatets utløpsdato.
+    if ($PSCmdlet.ShouldProcess($AppName, "Erstatt alle sertifikater med $thumbprint")) {
+        Invoke-WithRetry { Invoke-Az ad app credential reset --id $app.appId --cert "@$certFile" --years 2 --output none }
         $entry = Invoke-WithRetry {
-            $match = Get-AzList ad app credential list --id $app.appId --cert | Where-Object { $_.customKeyIdentifier -eq $thumbprint }
-            if (-not $match) { throw 'Sertifikatet er ikke synlig i Entra ID ennå.' }
-            $match | Select-Object -First 1
+            $all = @(Get-AzList ad app credential list --id $app.appId --cert)
+            if ($all.Count -ne 1 -or $all[0].customKeyIdentifier -ne $thumbprint) { throw 'Entra ID viser ikke bare det nye sertifikatet ennå.' }
+            $all[0]
         }
         $expires = ([datetime]$entry.endDateTime).ToUniversalTime()
+        Write-Log "Sertifikatet $thumbprint virker til $($expires.ToString('yyyy-MM-dd'))"
         if ($expires -lt $certificate.NotAfter.ToUniversalTime().AddDays(-2)) {
-            Write-Log "Oppføringen i Entra ID går ut $($expires.ToString('yyyy-MM-dd')), før sertifikatet. Slett den i Entra ID og kjør skriptet igjen." -Level WARN
+            Write-Log 'Oppføringen i Entra ID går ut før selve sertifikatet.' -Level WARN
         }
-        else { Write-Log "Sertifikatet virker til $($expires.ToString('yyyy-MM-dd'))" }
     }
 
     # ─── Exchange Online ────────────────────────────────────────────────────

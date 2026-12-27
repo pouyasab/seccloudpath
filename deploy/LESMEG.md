@@ -38,7 +38,7 @@ Skjemaet sender gjennom Microsoft Graph med en egen app i Entra ID. Appen logger
 
 Ikke gi appen `Mail.Send` i Entra ID. Den tillatelsen gjelder alle postbokser og opphever begrensningen i Exchange.
 
-Sertifikatet varer i to år. Lag et nytt og kjør skriptet igjen med `-PreviousThumbprint` før det går ut (`openssl x509 -in entra/cert.pem -noout -enddate`).
+Sertifikatet varer i to år. Se utløpsdatoen med `openssl x509 -in entra/cert.pem -noout -enddate`. Lag et nytt og kjør skriptet igjen før det går ut. Skriptet erstatter det gamle sertifikatet, så skjemaet er nede til den nye nøkkelen er på serveren.
 
 ## Kontroll før bytte
 
