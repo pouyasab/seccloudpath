@@ -276,14 +276,21 @@ try {
     }
     Write-Log "OK: appen kan sende fra $Mailbox"
 
-    $other = Get-Mailbox -ResultSize 5 -WarningAction SilentlyContinue |
-        Where-Object { $_.ExternalDirectoryObjectId -ne $target.ExternalDirectoryObjectId } | Select-Object -First 1
+    # Systempostbokser mangler id i Entra ID og kan ikke brukes i kontrollen.
+    $other = Get-Mailbox -ResultSize 50 -WarningAction SilentlyContinue |
+        Where-Object { $_.ExternalDirectoryObjectId -and $_.ExternalDirectoryObjectId -ne $target.ExternalDirectoryObjectId } |
+        Select-Object -First 1
     if ($other) {
-        $denied = @(Test-ServicePrincipalAuthorization -Identity $sp.id -Resource $other.ExternalDirectoryObjectId)
+        $denied = @(Test-ServicePrincipalAuthorization -Identity $sp.id -Resource $other.ExternalDirectoryObjectId -ErrorAction Stop |
+            Where-Object { $_.RoleName -eq 'Application Mail.Send' })
         if ($denied | Where-Object { "$($_.InScope)" -eq 'True' }) { throw 'Appen har tilgang til flere postbokser enn den skal.' }
-        Write-Log 'OK: appen kan ikke sende fra en annen postboks'
+        # Bare et tydelig nei teller som OK.
+        if ($denied.Count -gt 0 -and -not ($denied | Where-Object { "$($_.InScope)" -ne 'False' })) {
+            Write-Log "OK: appen kan ikke sende fra $($other.PrimarySmtpAddress)"
+        }
+        else { Write-Log 'Sperren mot andre postbokser er IKKE bekreftet: Exchange ga ikke noe klart svar.' -Level WARN }
     }
-    else { Write-Log 'Fant ingen annen postboks å teste sperren mot.' -Level WARN }
+    else { Write-Log 'Sperren mot andre postbokser er IKKE bekreftet: fant ingen annen postboks å teste mot.' -Level WARN }
 
     Save-Result $true
     Write-Log 'Ferdig. Tilgangen kan bruke opptil to timer på å virke.'
