@@ -66,9 +66,9 @@ export function Navbar({ locale, items }: { locale: Locale; items: readonly NavI
           />
         </Link>
 
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-4 whitespace-nowrap md:flex lg:gap-8">
           <nav aria-label={labels.mainLabel}>
-            <ul className="flex items-center gap-7">
+            <ul className="flex items-center gap-5 lg:gap-7">
               {items
                 .filter((item) => item.key !== "contact")
                 .map((item) => {
@@ -90,7 +90,7 @@ export function Navbar({ locale, items }: { locale: Locale; items: readonly NavI
                 })}
             </ul>
           </nav>
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-3 lg:gap-5">
             {languageLink}
             <Link
               href={withLocale(locale, "/contact")}
