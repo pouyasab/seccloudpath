@@ -11,7 +11,9 @@
     3. Kontrollerer at appen kan sende fra postboksen og ikke fra en annen.
 
     Ikke gi appen Mail.Send i Entra ID i tillegg. Da kan den sende som alle i firmaet.
-    Skriptet kan kjøres flere ganger. Det gjenbruker det som finnes fra før.
+    Skriptet kan kjøres flere ganger. App-id-en lagres i epostapp.json, og bare den appen
+    gjenbrukes. Skriptet stopper hvis appen har hemmeligheter, sertifikater, eiere eller
+    tillatelser den ikke skal ha.
 
 .PARAMETER CertificatePath
     Offentlig sertifikat (PEM) fra serveren. Den private nøkkelen skal aldri hit.
@@ -24,6 +26,12 @@
 
 .PARAMETER AppName
     Navnet på appen i Entra ID og Exchange.
+
+.PARAMETER AppId
+    App-id for en app som finnes fra før. Hentes ellers fra epostapp.json.
+
+.PARAMETER PreviousThumbprint
+    Avtrykk (SHA-1) for det forrige sertifikatet, når sertifikatet fornyes.
 
 .EXAMPLE
     .\opprett-epostapp.ps1 -CertificatePath .\cert.pem
@@ -51,7 +59,13 @@ param (
     [string]$TenantId = 'bce09601-ae38-4519-8d51-055884a8c06e',
 
     [ValidatePattern('^[A-Za-z0-9-]+$')]
-    [string]$AppName = 'seccloudpath-kontaktskjema'
+    [string]$AppName = 'seccloudpath-kontaktskjema',
+
+    [ValidatePattern('^[0-9a-fA-F-]{36}$')]
+    [string]$AppId,
+
+    [ValidatePattern('^[0-9a-fA-F]{40}$')]
+    [string[]]$PreviousThumbprint = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -89,6 +103,19 @@ function Invoke-WithRetry {
     }
 }
 
+function Get-AzList {
+    # ConvertFrom-Json gir ulikt resultat for tomme lister i PowerShell 5.1 og 7.
+    $json = Invoke-Az @args --output json | Out-String
+    if ($json.Trim()) { $json | ConvertFrom-Json | ForEach-Object { $_ } }
+}
+
+function Save-Result {
+    # Ingen hemmeligheter: dette er bare id-er.
+    [ordered]@{ ENTRA_TENANT_ID = $TenantId; ENTRA_CLIENT_ID = $app.appId; CONTACT_MAILBOX = $Mailbox; Ferdig = [bool]$args[0] } |
+        ConvertTo-Json | Set-Content -Path $ResultFile -Encoding UTF8 -WhatIf:$false
+}
+
+$ResultFile = Join-Path $PSScriptRoot 'epostapp.json'
 $signedInHere = $false
 $exchangeConnected = $false
 try {
@@ -96,49 +123,100 @@ try {
         throw 'Filen inneholder en privat nøkkel. Bruk bare det offentlige sertifikatet.'
     }
     $certFile = (Resolve-Path -LiteralPath $CertificatePath).ProviderPath
-    $thumbprint = ([Security.Cryptography.X509Certificates.X509Certificate2]::new($certFile)).Thumbprint
+    $certificate = [Security.Cryptography.X509Certificates.X509Certificate2]::new($certFile)
+    $thumbprint = $certificate.Thumbprint
     if (-not (Get-Command az -ErrorAction SilentlyContinue)) { throw 'Azure CLI mangler.' }
 
     # ─── Entra ID ───────────────────────────────────────────────────────────
-    $accounts = @(Invoke-Az account list --output json | Out-String | ConvertFrom-Json | ForEach-Object { $_ })
+    $accounts = @(Get-AzList account list)
     if (-not ($accounts | Where-Object { $_.isDefault -and $_.tenantId -eq $TenantId })) {
         Write-Log 'Logg inn med administratorkontoen din (1 av 2: Entra ID).'
         Invoke-Az login --tenant $TenantId --allow-no-subscriptions --output none
         $signedInHere = $true
     }
 
-    $apps = @(Invoke-Az ad app list --filter "displayName eq '$AppName'" --output json | Out-String | ConvertFrom-Json | ForEach-Object { $_ })
-    if ($apps.Count -gt 1) { throw "Fant flere apper med navnet $AppName. Rydd opp i Entra ID først." }
-    if ($apps.Count -eq 1) {
-        $app = $apps[0]
+    if (-not $AppId -and (Test-Path -LiteralPath $ResultFile)) {
+        $AppId = (Get-Content -LiteralPath $ResultFile -Raw | ConvertFrom-Json).ENTRA_CLIENT_ID
+    }
+    if ($AppId) {
+        $app = Invoke-Az ad app show --id $AppId --output json | Out-String | ConvertFrom-Json
+        if ($app.displayName -ne $AppName) { throw "Appen $AppId heter $($app.displayName), ventet $AppName." }
         Write-Log "Bruker appen som finnes: $($app.appId)"
     }
-    elseif ($PSCmdlet.ShouldProcess("Entra ID: $AppName", 'Lag app-registrering')) {
+    else {
+        # Et navn beviser ikke hvem som laget appen, så den tas ikke i bruk uten app-id.
+        $sameName = @(Get-AzList ad app list --filter "displayName eq '$AppName'")
+        if ($sameName.Count -gt 0) {
+            throw "Det finnes allerede en app med navnet $AppName ($($sameName.appId -join ', ')). Kontroller den i Entra ID. Er den din, kjør igjen med -AppId."
+        }
+        if (-not $PSCmdlet.ShouldProcess("Entra ID: $AppName", 'Lag app-registrering')) {
+            Write-Log 'WhatIf: stopper her, resten trenger appen.'
+            return
+        }
         $app = Invoke-Az ad app create --display-name $AppName --sign-in-audience AzureADMyOrg --output json | Out-String | ConvertFrom-Json
+        Save-Result $false
         Write-Log "Laget app-registrering: $($app.appId)"
     }
-    else { Write-Log 'WhatIf: stopper her, resten trenger appen.'; return }
 
-    if (@($app.requiredResourceAccess).Count -gt 0) {
-        Write-Log 'Appen har API-tillatelser i Entra ID. Kontroller at Mail.Send ikke er blant dem.' -Level WARN
-    }
-
-    $keys = @(Invoke-Az ad app credential list --id $app.appId --cert --output json | Out-String | ConvertFrom-Json | ForEach-Object { $_ })
-    if ($keys | Where-Object { $_.customKeyIdentifier -eq $thumbprint }) {
-        Write-Log 'Sertifikatet ligger allerede på appen.'
-    }
-    elseif ($PSCmdlet.ShouldProcess($AppName, "Legg til sertifikat $thumbprint")) {
-        Invoke-WithRetry { Invoke-Az ad app credential reset --id $app.appId --cert "@$certFile" --append --output none }
-        Write-Log "La til sertifikat $thumbprint"
-    }
-
-    $sps = @(Invoke-Az ad sp list --filter "appId eq '$($app.appId)'" --output json | Out-String | ConvertFrom-Json | ForEach-Object { $_ })
+    $sps = @(Get-AzList ad sp list --filter "appId eq '$($app.appId)'")
     if ($sps.Count -gt 0) { $sp = $sps[0] }
     elseif ($PSCmdlet.ShouldProcess($AppName, 'Lag service principal')) {
         $sp = Invoke-WithRetry { Invoke-Az ad sp create --id $app.appId --output json | Out-String | ConvertFrom-Json }
         Write-Log "Laget service principal: $($sp.id)"
     }
     else { Write-Log 'WhatIf: stopper her, resten trenger service principal.'; return }
+
+    # ─── Kontroll av appen før den får tilgang ──────────────────────────────
+    $app = Invoke-WithRetry { Invoke-Az ad app show --id $app.appId --output json | Out-String | ConvertFrom-Json }
+    $sp = Invoke-WithRetry { Invoke-Az ad sp show --id $sp.id --output json | Out-String | ConvertFrom-Json }
+    $graph = 'https://graph.microsoft.com/v1.0'
+
+    if (@($app.requiredResourceAccess | Where-Object { $_ }).Count -gt 0) {
+        throw 'Appen ber om API-tillatelser i Entra ID. Fjern dem først.'
+    }
+    $granted = Invoke-WithRetry { Invoke-Az rest --method get --url "$graph/servicePrincipals/$($sp.id)/appRoleAssignments" --output json | Out-String | ConvertFrom-Json }
+    if (@($granted.value | Where-Object { $_ }).Count -gt 0) {
+        throw 'Appen har fått tillatelser i Entra ID, som kan gjelde alle postbokser. Fjern dem under Enterprise applications først.'
+    }
+
+    if (@(@($app.passwordCredentials) + @($sp.passwordCredentials) | Where-Object { $_ }).Count -gt 0) {
+        throw 'Appen har en hemmelighet (client secret). Den skal bare bruke sertifikat. Fjern hemmeligheten først.'
+    }
+    $known = @($thumbprint) + $PreviousThumbprint
+    $keys = @(@($app.keyCredentials) + @($sp.keyCredentials) | Where-Object { $_ })
+    $unknown = @($keys | Where-Object { $_.customKeyIdentifier -notin $known })
+    if ($unknown.Count -gt 0) {
+        throw "Appen har ukjente sertifikater: $($unknown.customKeyIdentifier -join ', '). Er det forrige sertifikatet ditt, bruk -PreviousThumbprint."
+    }
+
+    $me = (Invoke-Az ad signed-in-user show --output json | Out-String | ConvertFrom-Json).id
+    $spOwners = Invoke-Az rest --method get --url "$graph/servicePrincipals/$($sp.id)/owners" --output json | Out-String | ConvertFrom-Json
+    $owners = @(@(Get-AzList ad app owner list --id $app.appId) + @($spOwners.value) | Where-Object { $_ -and $_.id -ne $me })
+    if ($owners.Count -gt 0) {
+        throw "Appen har andre eiere enn deg: $($owners.displayName -join ', '). En eier kan legge inn egne sertifikater. Fjern dem først."
+    }
+    Write-Log 'OK: appen har ingen tillatelser, hemmeligheter, ukjente sertifikater eller andre eiere'
+
+    if ($keys | Where-Object { $_.customKeyIdentifier -eq $thumbprint }) {
+        Write-Log 'Sertifikatet ligger allerede på appen.'
+    }
+    elseif ($PSCmdlet.ShouldProcess($AppName, "Legg til sertifikat $thumbprint")) {
+        # Uten --years varer oppføringen i Entra ID bare ett år. Azure CLI korter den ned til sertifikatets utløpsdato.
+        Invoke-WithRetry { Invoke-Az ad app credential reset --id $app.appId --cert "@$certFile" --years 2 --append --output none }
+        Write-Log "La til sertifikat $thumbprint"
+    }
+    if (-not $WhatIfPreference) {
+        $entry = Invoke-WithRetry {
+            $match = Get-AzList ad app credential list --id $app.appId --cert | Where-Object { $_.customKeyIdentifier -eq $thumbprint }
+            if (-not $match) { throw 'Sertifikatet er ikke synlig i Entra ID ennå.' }
+            $match | Select-Object -First 1
+        }
+        $expires = ([datetime]$entry.endDateTime).ToUniversalTime()
+        if ($expires -lt $certificate.NotAfter.ToUniversalTime().AddDays(-2)) {
+            Write-Log "Oppføringen i Entra ID går ut $($expires.ToString('yyyy-MM-dd')), før sertifikatet. Slett den i Entra ID og kjør skriptet igjen." -Level WARN
+        }
+        else { Write-Log "Sertifikatet virker til $($expires.ToString('yyyy-MM-dd'))" }
+    }
 
     # ─── Exchange Online ────────────────────────────────────────────────────
     if (-not (Get-Module -ListAvailable ExchangeOnlineManagement)) {
@@ -208,9 +286,7 @@ try {
     }
     else { Write-Log 'Fant ingen annen postboks å teste sperren mot.' -Level WARN }
 
-    # Ingen hemmeligheter: dette er bare id-er.
-    $result = [ordered]@{ ENTRA_TENANT_ID = $TenantId; ENTRA_CLIENT_ID = $app.appId; CONTACT_MAILBOX = $Mailbox }
-    $result | ConvertTo-Json | Set-Content -Path (Join-Path $PSScriptRoot 'epostapp.json') -Encoding UTF8
+    Save-Result $true
     Write-Log 'Ferdig. Tilgangen kan bruke opptil to timer på å virke.'
 }
 catch {

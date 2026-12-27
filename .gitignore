@@ -8,3 +8,7 @@ dist/
 *.env
 
 *.tsbuildinfo
+
+# Nøkler og sertifikater for e-post
+*.pem
+deploy/entra/

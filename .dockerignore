@@ -9,3 +9,4 @@ deploy
 *.tsbuildinfo
 *.md
 !content/**/*.md
+**/*.pem
