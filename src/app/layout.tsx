@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     template: `%s · ${site.name}`
   },
   description: site.description,
-  metadataBase: new URL("https://seccloudpath.com"),
+  metadataBase: new URL("https://www.seccloudpath.com"),
   alternates: {
     canonical: "/"
   },

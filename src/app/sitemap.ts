@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://seccloudpath.com";
+  const baseUrl = "https://www.seccloudpath.com";
 
   return [
     { url: `${baseUrl}/`, lastModified: new Date(), changeFrequency: "monthly", priority: 1 },
